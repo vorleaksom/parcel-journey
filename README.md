@@ -8,9 +8,9 @@ Ever wondered why your parcel is late? This small game explains it: help the cat
 
 - Choose what to send, and Standard or Express delivery.
 - The parcel moves through six steps: order, pick-up, export hub, flight, customs and delivery.
-- Two of three possible problems happen on each journey: a storm, a customs check or a missing house number.
+- Two of eight possible problems happen on each journey, such as a storm, a customs check, a surprise tax bill or a damaged box. Some depend on the item: only headphones have a battery.
 - After each choice, a short tip explains what happens in real life.
-- Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars.
+- Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars, and you can copy it to challenge a friend.
 
 ## Learn customs
 

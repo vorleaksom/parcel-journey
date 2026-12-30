@@ -47,7 +47,7 @@ else
 
     private async Task SendAsync(Parcel parcel)
     {
-        var problems = ProblemCatalog.PickRandom(Random.Shared);
+        var problems = ProblemCatalog.PickRandom(Random.Shared, parcel.Contents);
         _journey = new Journey(parcel, problems);
 
         await TravelAsync(_journey);

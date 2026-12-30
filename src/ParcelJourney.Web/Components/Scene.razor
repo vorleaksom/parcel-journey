@@ -29,11 +29,6 @@
                 <path class="wing" d="M206 132h70l-44 52q-4 5-10 5h-20q-7 0-5-7Z" />
                 <path class="window" d="M326 114h22q20 2 28 14h-50Z" />
             </g>
-            @if (HasProblem)
-            {
-                <path class="rain" d="M60 20l-10 26M130 40l-10 26M330 24l-10 26M410 50l-10 26M90 120l-10 26M420 150l-10 26M290 180l-10 26M150 190l-10 26" />
-                <path class="lightning" d="M424 12 396 56h20l-14 38 40-52h-22l16-30Z" />
-            }
             break;
 
         default:
@@ -63,7 +58,7 @@
                 <path class="door" d="M66 204v-46h28v46ZM386 204v-46h28v46Z" />
             }
             <rect class="ground" y="200" width="480" height="30" />
-            <g class="@(IsDelivered ? "jump" : "breathe")">
+            <g class="@CatMove">
                 <g transform="translate(140 26) scale(0.5)">
                     <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
                     <CatHead IsHappy="IsHappy" IsWorried="IsWorried" />
@@ -71,6 +66,10 @@
                     {
                         <rect class="box" x="132" y="246" width="136" height="104" rx="8" />
                         <path class="tape" d="M200 246v104" />
+                        @if (Journey.ActiveProblem == ProblemCatalog.DamagedBox)
+                        {
+                            <path class="hole" d="M222 246h46v44l-14-12-6 14-10-22-14 4Z" />
+                        }
                         <ellipse class="cat-paw" cx="132" cy="300" rx="20" ry="15" />
                         <ellipse class="cat-paw" cx="268" cy="300" rx="20" ry="15" />
                     }
@@ -87,6 +86,7 @@
             }
             break;
     }
+    <ProblemPicture Problem="Journey.ActiveProblem" />
 </svg>
 
 @code {
@@ -107,6 +107,29 @@
     private bool IsDelivered
     {
         get { return Journey.Status == JourneyStatus.Delivered; }
+    }
+
+    private string CatMove
+    {
+        get
+        {
+            if (IsDelivered)
+            {
+                return "jump";
+            }
+
+            if (Journey.ActiveProblem == ProblemCatalog.DamagedBox || Journey.ActiveProblem == ProblemCatalog.SurpriseTax)
+            {
+                return "tremble";
+            }
+
+            if (Journey.ActiveProblem == ProblemCatalog.PriceMismatch || Journey.ActiveProblem == ProblemCatalog.NobodyHome)
+            {
+                return "breathe look-around";
+            }
+
+            return "breathe";
+        }
     }
 
     private bool IsWorried

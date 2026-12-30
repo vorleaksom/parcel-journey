@@ -1,0 +1,52 @@
+@if (Problem == ProblemCatalog.FlightDelay)
+{
+    <path class="rain" d="M60 20l-10 26M130 40l-10 26M330 24l-10 26M410 50l-10 26M90 120l-10 26M420 150l-10 26M290 180l-10 26M150 190l-10 26" />
+    <path class="lightning" d="M424 12 396 56h20l-14 38 40-52h-22l16-30Z" />
+}
+else if (Problem == ProblemCatalog.BatteryInside)
+{
+    <g class="battery">
+        <rect class="battery-top" x="418" y="14" width="18" height="10" rx="3" />
+        <rect class="battery-case" x="402" y="22" width="50" height="78" rx="9" />
+        <path class="lightning" d="M432 32 412 64h13l-7 26 24-36h-13l9-22Z" />
+    </g>
+}
+else if (Problem == ProblemCatalog.PriceMismatch)
+{
+    <g class="price-tag">
+        <path class="tag-line" d="M102 44v30" />
+        <rect class="tag-low" x="62" y="74" width="80" height="46" rx="10" />
+        @LowPrice
+    </g>
+    <g class="price-tag late">
+        <path class="tag-line" d="M378 44v30" />
+        <rect class="tag-high" x="338" y="74" width="80" height="46" rx="10" />
+        @HighPrice
+    </g>
+}
+else if (Problem == ProblemCatalog.SurpriseTax)
+{
+    <g class="bill">
+        <path class="paper" d="M334 52h88v132l-11-9-11 9-11-9-11 9-11-9-11 9-11-9-11 9Z" />
+        <path class="bill-line" d="M348 100h60M348 116h60M348 132h40M348 152h60" />
+        @BillTitle
+    </g>
+}
+else if (Problem == ProblemCatalog.NobodyHome)
+{
+    <g class="bell">
+        @BellSound
+        <path class="bell-wave" d="M372 158q-10 10 0 20M362 150q-18 18 0 36" />
+    </g>
+}
+
+@code {
+    // Razor keeps the text tag for itself, so the SVG text is added as markup
+    private static readonly MarkupString LowPrice = new("<text class=\"tag-text\" x=\"102\" y=\"105\">$15</text>");
+    private static readonly MarkupString HighPrice = new("<text class=\"tag-text\" x=\"378\" y=\"105\">$50</text>");
+    private static readonly MarkupString BillTitle = new("<text class=\"bill-title\" x=\"378\" y=\"84\">TAX</text>");
+    private static readonly MarkupString BellSound = new("<text class=\"bell-sound\" x=\"400\" y=\"40\">Ding dong!</text>");
+
+    [Parameter, EditorRequired]
+    public required Problem? Problem { get; set; }
+}

@@ -105,10 +105,9 @@ public class JourneyTests
     [Test]
     public void Stars_WithTheBestAndTheWorstChoices(
         [Values("Standard", "Express")] string serviceName,
-        [Values(0, 1, 2)] int missingProblem)
+        [ValueSource(nameof(ProblemPairs))] Problem[] problems)
     {
         var service = serviceName == "Express" ? DeliveryService.Express : DeliveryService.Standard;
-        var problems = ProblemCatalog.All.Where((_, index) => index != missingProblem).ToArray();
 
         var allResults = PlayEveryWay(service, problems);
 
@@ -121,15 +120,45 @@ public class JourneyTests
     }
 
     [Test]
-    public void PickRandom_ReturnsDifferentProblems()
+    public void PickRandom_ReturnsProblemsAtDifferentSteps()
     {
-        for (var seed = 0; seed < 50; seed++)
+        for (var seed = 0; seed < 200; seed++)
         {
-            var problems = ProblemCatalog.PickRandom(new Random(seed));
+            var problems = ProblemCatalog.PickRandom(new Random(seed), "headphones");
 
             Assert.That(problems, Has.Count.EqualTo(ProblemCatalog.ProblemsPerJourney));
-            Assert.That(problems, Is.Unique);
+            Assert.That(problems.Select(problem => problem.Step), Is.Unique);
         }
+    }
+
+    [Test]
+    public void PickRandom_OnlyHeadphonesCanHaveTheBatteryProblem()
+    {
+        var withHeadphones = PickManyTimes("headphones");
+        var withBook = PickManyTimes("book");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All));
+            Assert.That(withBook, Is.EquivalentTo(ProblemCatalog.All.Except([ProblemCatalog.BatteryInside])));
+        });
+    }
+
+    // Every pair that can happen on one journey, in the order of the steps
+    private static IEnumerable<Problem[]> ProblemPairs()
+    {
+        return
+            from first in ProblemCatalog.All
+            from second in ProblemCatalog.All
+            where first.Step < second.Step
+            select new[] { first, second };
+    }
+
+    private static HashSet<Problem> PickManyTimes(string contents)
+    {
+        return Enumerable.Range(0, 200)
+            .SelectMany(seed => ProblemCatalog.PickRandom(new Random(seed), contents))
+            .ToHashSet();
     }
 
     private static Journey CreateJourney(DeliveryService service, params Problem[] problems)

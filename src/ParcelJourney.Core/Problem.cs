@@ -4,6 +4,9 @@ public class Problem
 {
     public required JourneyStep Step { get; init; }
 
+    // Empty when the problem can happen with every item
+    public string? OnlyFor { get; init; }
+
     public required string Title { get; init; }
 
     public required string Description { get; init; }

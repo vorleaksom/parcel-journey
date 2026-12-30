@@ -31,6 +31,12 @@ jobs:
       - name: Set the base path
         run: sed -i 's|<base href="/" />|<base href="/parcel-journey/" />|' publish/wwwroot/index.html
 
+      # A new address for each upload, so browsers never mix a new page with old styles
+      - name: Add a version to the style link
+        run: |
+          sed -i "s|css/app.css|css/app.css?v=${GITHUB_SHA::8}|" publish/wwwroot/index.html
+          grep -q "app.css?v=" publish/wwwroot/index.html
+
       # GitHub Pages needs a real file for each page address
       - name: Add the other pages
         run: |
