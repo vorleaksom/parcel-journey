@@ -53,7 +53,8 @@ public class CustomsToolsTests
         return new ImportCostRequest
         {
             GoodsValue = 10000,
-            ShippingCost = 1500,
+            ShippingCost = 1000,
+            InsuranceCost = 500,
             DutyRate = 4,
             TaxRate = 20,
             IncludeShipping = includeShipping

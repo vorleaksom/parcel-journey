@@ -1,4 +1,5 @@
 @page "/"
+@inject SoundPlayer Sounds
 
 @if (_journey == null)
 {
@@ -27,7 +28,7 @@ else
             }
             else if (_journey.ActiveProblem != null)
             {
-                <ProblemCard Problem="_journey.ActiveProblem" OnChoose="Solve" />
+                <ProblemCard Problem="_journey.ActiveProblem" OnChoose="SolveAsync" />
             }
             else if (_journey.Status == JourneyStatus.Delivered)
             {
@@ -53,7 +54,7 @@ else
         await TravelAsync(_journey);
     }
 
-    private void Solve(ProblemChoice choice)
+    private async Task SolveAsync(ProblemChoice choice)
     {
         if (_journey?.ActiveProblem == null)
         {
@@ -65,6 +66,8 @@ else
 
         _journey.Solve(choice);
         _lesson = new Lesson(problem, choice, happinessBefore - _journey.Happiness);
+
+        await Sounds.PlayAsync(Sound.Click);
     }
 
     private async Task ContinueAsync()
@@ -87,7 +90,30 @@ else
             StateHasChanged();
             await Task.Delay(StepTime);
             journey.MoveNext();
+            await Sounds.PlayAsync(GetSound(journey));
         }
+    }
+
+    private static Sound GetSound(Journey journey)
+    {
+        if (journey.Status == JourneyStatus.NeedsAction)
+        {
+            return Sound.Problem;
+        }
+
+        if (journey.Status == JourneyStatus.Delivered)
+        {
+            return Sound.Delivered;
+        }
+
+        return journey.CurrentStep switch
+        {
+            JourneyStep.PickedUp => Sound.Truck,
+            JourneyStep.Flight => Sound.Plane,
+            // The last step starts when customs releases the parcel
+            JourneyStep.Delivery => Sound.Stamp,
+            _ => Sound.Click
+        };
     }
 
     private void Restart()

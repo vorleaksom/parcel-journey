@@ -14,7 +14,7 @@ Ever wondered why your parcel is late? This small game explains it: help the cat
 
 ## Learn customs
 
-A short introduction to customs, told as the trip of one parcel, with a small quiz.
+A short introduction to customs, told as the trip of one parcel, with a small quiz. It also has a document checklist with three shipments, and explains who pays the import tax with DAP and DDP.
 
 ## Customs tools
 
@@ -24,6 +24,8 @@ A short introduction to customs, told as the trip of one parcel, with a small qu
 The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
 
 The game uses made-up data. There is no server and no database: the C# code runs in the browser.
+
+Sounds are off until you turn them on. They are made in code with the Web Audio API, so there are no audio files.
 
 ## Built with
 

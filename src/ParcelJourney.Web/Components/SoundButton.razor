@@ -1,0 +1,25 @@
+@inject SoundPlayer Sounds
+
+<button class="sound-button" type="button" aria-label="Sound" aria-pressed="@(Sounds.IsOn ? "true" : "false")" title="@(Sounds.IsOn ? "Turn the sound off" : "Turn the sound on")" @onclick="Sounds.ToggleAsync">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="speaker" d="M3 9h4l6-5v16l-6-5H3Z" />
+        @if (Sounds.IsOn)
+        {
+            <path class="waves" d="M16.5 9q2 3 0 6M19.5 6.5q4 5.5 0 11" />
+        }
+        else
+        {
+            <path class="waves" d="m17 9.5 5 5M22 9.5l-5 5" />
+        }
+    </svg>
+</button>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Sounds.LoadAsync();
+        }
+    }
+}

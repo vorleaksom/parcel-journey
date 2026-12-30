@@ -6,10 +6,12 @@ public class ImportCostRequest
 
     public decimal ShippingCost { get; init; }
 
+    public decimal InsuranceCost { get; init; }
+
     public decimal DutyRate { get; init; }
 
     public decimal TaxRate { get; init; }
 
-    // Most countries add shipping to the customs value, but some do not
+    // Many countries add shipping and insurance to the customs value, but some do not
     public bool IncludeShipping { get; init; } = true;
 }

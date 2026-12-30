@@ -38,6 +38,13 @@ public static class QuizCatalog
             Answers = ["The invoice", "A photo of the box", "Nothing, just wait"],
             CorrectAnswer = "The invoice",
             Explanation = "The invoice shows what you bought and the price. A quick answer usually means a shorter delay."
+        },
+        new QuizQuestion
+        {
+            Text = "You buy shoes from another country, and the contract says DAP. Who pays the import tax?",
+            Answers = ["The seller", "The buyer", "The courier"],
+            CorrectAnswer = "The buyer",
+            Explanation = "With DAP, the buyer clears the goods and pays the duty and tax. With DDP, the seller does it."
         }
     ];
 }

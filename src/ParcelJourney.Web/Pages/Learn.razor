@@ -38,25 +38,49 @@
         </dl>
     </section>
 
-    <CustomsQuiz />
+    <section class="card">
+        <h2>Who pays the import tax?</h2>
+        <p class="hint">The seller and the buyer can agree on it with an Incoterms® rule in the sales contract. Two rules are common for parcels:</p>
+        <table class="terms">
+            <thead>
+                <tr><th scope="col">Who does it?</th><th scope="col">DAP<small>Delivered at Place</small></th><th scope="col">DDP<small>Delivered Duty Paid</small></th></tr>
+            </thead>
+            <tbody>
+                <tr><th scope="row">Transport to the agreed place</th><td>Seller</td><td>Seller</td></tr>
+                <tr><th scope="row">Import clearance</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
+                <tr><th scope="row">Duty and import tax</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
+            </tbody>
+        </table>
+        <p class="terms-example"><strong>Example:</strong> you buy headphones for $50. With DAP, the courier may ask you to pay the import tax before the delivery. With DDP, the shop takes care of it.</p>
+        <p class="hint">Incoterms® 2020 has 11 rules, and these are only two of them. They share the work between a seller and a buyer. They do not replace customs law.</p>
+    </section>
 </div>
 
-<section class="card">
-    <h2>Before you send a parcel</h2>
-    <ul class="checklist">
-        <li>Describe the product clearly. <a href="tools">Check your description</a></li>
-        <li>Write the real price, and put the invoice with the parcel.</li>
-        <li>Check that the destination country allows the product. Food, medicine and batteries often have special rules.</li>
-        <li>Write the full address, with a phone number.</li>
-        <li>Find out who pays the duty and tax. <a href="tools">Estimate the cost</a></li>
-    </ul>
-    <p class="hint">
-        This page is a simple introduction, and the rules are different in each country. Official sources:
-        <a href="https://www.wcoomd.org/en/topics/nomenclature/overview/what-is-the-harmonized-system.aspx">HS codes (World Customs Organization)</a>,
-        <a href="https://taxation-customs.ec.europa.eu/customs/customs-security/import-control-system-2_en">parcels to the EU (European Commission)</a>,
-        <a href="https://www.gov.uk/guidance/how-to-value-goods-for-import-vat">import tax in the UK (GOV.UK)</a>.
-    </p>
-</section>
+<DocumentCheck />
+
+<div class="learn-row">
+    <CustomsQuiz />
+
+    <section class="card">
+        <h2>Before you send a parcel</h2>
+        <ul class="checklist">
+            <li>Describe the product clearly. <a href="tools">Check your description</a></li>
+            <li>Write the real price, and put the invoice with the parcel.</li>
+            <li>Check that the destination country allows the product. Food, medicine and batteries often have special rules.</li>
+            <li>Write the full address, with a phone number.</li>
+            <li>Find out who pays the duty and tax. <a href="tools">Estimate the cost</a></li>
+        </ul>
+        <p class="hint">
+            This page is a simple introduction, and the rules are different in each country. Official sources:
+            <a href="https://www.customs.go.jp/english/c-answer_e/imtsukan/1107_e.htm">import documents (Japan Customs)</a>,
+            <a href="https://www.mhlw.go.jp/english/topics/importedfoods/1.html">food imports (Japan, Ministry of Health)</a>,
+            <a href="https://academy.iccwbo.org/incoterms/article/incoterms-2020-dap-or-ddp">DAP or DDP (ICC)</a>,
+            <a href="https://www.wcoomd.org/en/topics/nomenclature/overview/what-is-the-harmonized-system.aspx">HS codes (World Customs Organization)</a>,
+            <a href="https://taxation-customs.ec.europa.eu/customs/customs-security/import-control-system-2_en">parcels to the EU (European Commission)</a>,
+            <a href="https://www.gov.uk/guidance/how-to-value-goods-for-import-vat">import tax in the UK (GOV.UK)</a>.
+        </p>
+    </section>
+</div>
 
 @code {
     private record Note(string Title, string Text);
@@ -75,7 +99,7 @@
     private static readonly Note[] Words =
     [
         new("HS code", "A product number used around the world. The first six digits are the same in the countries that use the system, and each country can add more."),
-        new("Customs value", "The value used to calculate the duty. In most countries it includes the shipping cost."),
+        new("Customs value", "The value used to calculate the duty. In many countries it includes shipping and insurance."),
         new("Duty", "A charge on goods from another country. The rate depends on the product and where it was made."),
         new("Import tax or VAT", "A tax similar to the one you pay in a shop. It is normally charged on the customs value plus the duty."),
         new("Clearance", "The moment customs agrees that the parcel can enter the country.")

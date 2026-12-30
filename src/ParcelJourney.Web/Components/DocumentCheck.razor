@@ -1,0 +1,120 @@
+@inject SoundPlayer Sounds
+
+<section class="card documents">
+    <h2>Which documents does it need?</h2>
+
+    @if (_checklist.IsFinished)
+    {
+        <div class="officer-row">
+            <OfficerCat Mood="@(HasGoodScore ? CatMood.Happy : CatMood.Waiting)" />
+            <div class="check @(HasGoodScore ? "good" : "almost")" role="status">
+                <strong>@_checklist.Score of @_checklist.MaxScore correct</strong>
+                <p>@(HasGoodScore ? "Your paperwork is in order. That is the nicest thing I can say." : "Not bad! Paperwork is hard, even with four paws.")</p>
+            </div>
+        </div>
+        <div class="quiz-buttons">
+            <a class="button button-main" href="">Deliver a parcel with the cat</a>
+            <button class="button button-light" type="button" @onclick="Restart">Try again</button>
+        </div>
+    }
+    else
+    {
+        <p class="quiz-number">Shipment @_checklist.Number of @_checklist.Total: @_checklist.CurrentScenario.Title</p>
+        <p class="story">@_checklist.CurrentScenario.Story</p>
+
+        <fieldset disabled="@_checklist.IsChecked">
+            <legend>Tick the documents you would prepare</legend>
+            <div class="document-list">
+                @foreach (var answer in _checklist.CurrentScenario.Answers)
+                {
+                    <label @key="answer" class="document @GetClass(answer)">
+                        <input type="checkbox" checked="@_checklist.IsTicked(answer.Document)" @onchange="() => _checklist.Toggle(answer.Document)" />
+                        <span>
+                            <strong>@answer.Document.Name</strong>
+                            @if (_checklist.IsChecked)
+                            {
+                                <em>@GetNeedText(answer)</em>
+                                <span>@answer.Reason</span>
+                                <span class="mistake"><b>Common mistake:</b> @answer.Document.CommonMistake</span>
+                            }
+                            else
+                            {
+                                <span>@answer.Document.Purpose</span>
+                            }
+                        </span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        @if (_checklist.IsChecked)
+        {
+            <div class="officer-row">
+                <OfficerCat Mood="@(IsPerfect ? CatMood.Happy : CatMood.Worried)" />
+                <div class="check @(IsPerfect ? "good" : "almost")" role="status">
+                    <strong>@_checklist.ScenarioScore of @_checklist.CurrentScenario.Answers.Count correct</strong>
+                    <p>@(IsPerfect ? "Perfect! I have nothing to complain about." : "Read the notes above, then try the next shipment.")</p>
+                </div>
+            </div>
+            <div class="quiz-buttons">
+                <button class="button button-main" type="button" @onclick="_checklist.MoveNext">@(_checklist.Number == _checklist.Total ? "See my result" : "Next shipment")</button>
+            </div>
+        }
+        else
+        {
+            <button class="button button-main" type="button" @onclick="CheckAsync">Check my documents</button>
+        }
+    }
+
+    <p class="hint">Not every shipment needs every document. It depends on the goods, the country and the way it travels, so always ask the courier or customs.</p>
+</section>
+
+@code {
+    private const int GoodScore = 15;
+
+    private DocumentChecklist _checklist = new(DocumentCatalog.Scenarios);
+
+    private bool HasGoodScore
+    {
+        get { return _checklist.Score >= GoodScore; }
+    }
+
+    private bool IsPerfect
+    {
+        get { return _checklist.ScenarioScore == _checklist.CurrentScenario.Answers.Count; }
+    }
+
+    private async Task CheckAsync()
+    {
+        _checklist.Check();
+
+        await Sounds.PlayAsync(IsPerfect ? Sound.Stamp : Sound.Wrong);
+    }
+
+    private void Restart()
+    {
+        _checklist = new DocumentChecklist(DocumentCatalog.Scenarios);
+    }
+
+    private string GetClass(DocumentAnswer answer)
+    {
+        if (!_checklist.IsChecked)
+        {
+            return "";
+        }
+
+        return _checklist.IsCorrect(answer) ? "right" : "wrong";
+    }
+
+    private string GetNeedText(DocumentAnswer answer)
+    {
+        var need = answer.Need switch
+        {
+            DocumentNeed.Needed => "needed",
+            DocumentNeed.Optional => "can help, but not always needed",
+            _ => "not needed here"
+        };
+
+        return _checklist.IsCorrect(answer) ? $"Right: {need}" : $"Not quite: {need}";
+    }
+}

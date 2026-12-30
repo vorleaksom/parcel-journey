@@ -1,3 +1,5 @@
+@inject SoundPlayer Sounds
+
 <section class="card quiz">
     <h2>Officer Cat's quiz</h2>
 
@@ -22,7 +24,7 @@
         <div class="choices">
             @foreach (var answer in _quiz.CurrentQuestion.Answers)
             {
-                <button class="button button-light @GetAnswerClass(answer)" type="button" disabled="@(_quiz.GivenAnswer != null)" @onclick="() => _quiz.Answer(answer)">@answer</button>
+                <button class="button button-light @GetAnswerClass(answer)" type="button" disabled="@(_quiz.GivenAnswer != null)" @onclick="() => AnswerAsync(answer)">@answer</button>
             }
         </div>
         <div class="officer-row">
@@ -51,7 +53,7 @@
 </section>
 
 @code {
-    private const int GoodScore = 4;
+    private const int GoodScore = 5;
 
     private Quiz _quiz = new(QuizCatalog.All);
 
@@ -71,6 +73,13 @@
 
             return _quiz.IsCorrect ? CatMood.Happy : CatMood.Worried;
         }
+    }
+
+    private async Task AnswerAsync(string answer)
+    {
+        _quiz.Answer(answer);
+
+        await Sounds.PlayAsync(_quiz.IsCorrect ? Sound.Right : Sound.Wrong);
     }
 
     private string GetAnswerClass(string answer)
