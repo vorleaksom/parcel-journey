@@ -1,4 +1,4 @@
-<section class="card badges">
+<section class="@(IsCompact ? "card badges compact" : "card badges")">
     <h2>Badges <small>@Progress.BadgeNames.Count of @BadgeCatalog.All.Count</small></h2>
     <ul>
         @foreach (var badge in BadgeCatalog.All)
@@ -10,16 +10,22 @@
                 <span>
                     <strong>@badge.Name</strong>
                     <span class="badge-state">@(Progress.Has(badge) ? isNew ? "New!" : "Earned" : "Locked")</span>
-                    <span class="badge-text">@badge.Description</span>
-                    @if (badge == BadgeCatalog.JourneyMaster && !Progress.Has(badge))
+                    @if (!IsCompact)
                     {
-                        <span class="badge-text">@Progress.ProblemTitles.Count of @ProblemCatalog.All.Count so far.</span>
+                        <span class="badge-text">@badge.Description</span>
+                        @if (badge == BadgeCatalog.JourneyMaster && !Progress.Has(badge))
+                        {
+                            <span class="badge-text">@Progress.ProblemTitles.Count of @ProblemCatalog.All.Count so far.</span>
+                        }
                     }
                 </span>
             </li>
         }
     </ul>
-    <p class="hint">Your badges are saved only in this browser.</p>
+    @if (!IsCompact)
+    {
+        <p class="hint">Your badges are saved only in this browser.</p>
+    }
 </section>
 
 @code {
@@ -28,4 +34,8 @@
 
     [Parameter, EditorRequired]
     public required IReadOnlyList<Badge> NewBadges { get; set; }
+
+    // Only the icons and names, for the result page
+    [Parameter]
+    public bool IsCompact { get; set; }
 }

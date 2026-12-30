@@ -12,8 +12,10 @@
     <h2>@Title</h2>
     <p>@Summary</p>
     <p class="hint">@PackingNote</p>
-    <button class="button button-main" type="button" @onclick="OnRestart">Send another parcel</button>
-    <button class="button button-light" type="button" @onclick="ShareAsync">@(_isCopied ? "Copied! Send it to a friend" : "Copy my result")</button>
+    <div class="quiz-buttons">
+        <button class="button button-main" type="button" @onclick="OnRestart">Send another parcel</button>
+        <button class="button button-light" type="button" @onclick="ShareAsync">@(_isCopied ? "Copied! Send it to a friend" : "Copy my result")</button>
+    </div>
     @if (!_canCopy)
     {
         <label class="share-text">

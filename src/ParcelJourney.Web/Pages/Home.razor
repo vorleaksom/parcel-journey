@@ -23,12 +23,19 @@ else
 {
     <h1 class="route">@Journey.FromCity to @Journey.ToCity</h1>
 
-    <div class="journey">
-        <section class="card">
-            <JourneyTrack Journey="_journey" />
-            <Scene Journey="_journey" Lesson="_lesson" />
-            <JourneyNumbers Journey="_journey" />
-        </section>
+    <div class="@(IsDelivered ? "journey delivered" : "journey")">
+        <div class="journey-main">
+            <section class="card">
+                <JourneyTrack Journey="_journey" />
+                <Scene Journey="_journey" Lesson="_lesson" />
+                <JourneyNumbers Journey="_journey" />
+            </section>
+
+            @if (IsDelivered && _progress != null)
+            {
+                <BadgeShelf Progress="_progress" NewBadges="_newBadges" IsCompact="true" />
+            }
+        </div>
 
         <div class="journey-side">
             @if (_lesson != null)
@@ -39,14 +46,9 @@ else
             {
                 <ProblemCard Problem="_journey.ActiveProblem" OnChoose="SolveAsync" />
             }
-            else if (_journey.Status == JourneyStatus.Delivered)
+            else if (IsDelivered)
             {
                 <ResultCard Journey="_journey" OnRestart="Restart" />
-
-                @if (_progress != null)
-                {
-                    <BadgeShelf Progress="_progress" NewBadges="_newBadges" />
-                }
             }
 
             <TrackingHistory Events="_journey.History" />
@@ -61,6 +63,11 @@ else
     private Lesson? _lesson;
     private PlayerProgress? _progress;
     private IReadOnlyList<Badge> _newBadges = [];
+
+    private bool IsDelivered
+    {
+        get { return _lesson == null && _journey is { Status: JourneyStatus.Delivered }; }
+    }
 
     protected override async Task OnInitializedAsync()
     {
