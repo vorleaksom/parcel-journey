@@ -1,4 +1,5 @@
 using ParcelJourney.Core.Customs;
+using ParcelJourney.Core.Detective;
 
 namespace ParcelJourney.Core;
 
@@ -73,6 +74,16 @@ public class PlayerProgress
         }
 
         return checklist.Score == checklist.MaxScore ? AddNew([BadgeCatalog.CustomsExpert]) : [];
+    }
+
+    public IReadOnlyList<Badge> AddCase(Investigation investigation)
+    {
+        if (!investigation.IsClosed)
+        {
+            throw new InvalidOperationException("The case is not closed yet.");
+        }
+
+        return AddNew([BadgeCatalog.ParcelDetective]);
     }
 
     private List<Badge> AddNew(IEnumerable<Badge> earned)

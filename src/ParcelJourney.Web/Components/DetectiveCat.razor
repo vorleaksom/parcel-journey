@@ -1,0 +1,29 @@
+<svg class="officer" viewBox="84 14 232 228" aria-hidden="true">
+    <g class="@MoodClass" @key="Mood">
+        <CatHead Mood="Mood" />
+        <path class="hat" d="M130 90Q122 36 200 30Q278 36 270 90Z" />
+        <path class="hat-line" d="M200 32V88M160 38q-10 26-8 50M240 38q10 26 8 50M132 64q68-18 136 0" />
+        <path class="hat-brim" d="M108 100q92-34 184 0q-10 10-24 6q-68-18-136 0q-14 4-24-6Z" />
+        <path class="hat-brim" d="M200 32q-22-16-26-2t26 6q22 8 26-4t-26-4Z" />
+        <path class="lens-handle" d="m273 180 26 32" />
+        <circle class="lens" cx="244" cy="148" r="40" />
+    </g>
+</svg>
+
+@code {
+    [Parameter]
+    public CatMood Mood { get; set; }
+
+    private string MoodClass
+    {
+        get
+        {
+            return Mood switch
+            {
+                CatMood.Happy => "officer-jump",
+                CatMood.Worried or CatMood.Oops => "officer-shake",
+                _ => "officer-wait"
+            };
+        }
+    }
+}

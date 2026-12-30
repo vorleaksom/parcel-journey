@@ -1,0 +1,29 @@
+<div class="query-table" tabindex="0" role="region" aria-label="Query result">
+    <table>
+        <thead>
+            <tr>
+                @foreach (var column in Result.Columns)
+                {
+                    <th scope="col">@column</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Result.Rows)
+            {
+                <tr>
+                    @foreach (var value in row)
+                    {
+                        <td>@value</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="hint">@(Result.Rows.Length == 1 ? "1 row" : $"{Result.Rows.Length} rows")</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public required QueryResult Result { get; set; }
+}

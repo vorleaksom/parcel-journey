@@ -12,7 +12,11 @@ Ever wondered why your parcel is late? This small game explains it: help the cat
 - Every journey also has one surprise, such as a storm or a tax bill. Some depend on the item: only headphones have a battery.
 - After each choice, a short tip explains what happens in real life.
 - Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars, and you can copy it to challenge a friend.
-- Five badges give you a reason to play again, such as meeting all eight problems.
+- Six badges give you a reason to play again, such as meeting all eight problems.
+
+## Solve a case
+
+Parcel 42 is missing. Help Detective Cat find it with real SQL queries: look into the parcel, follow its scans and name the thief. The case teaches `SELECT`, `WHERE` and `AND`, with hints for beginners.
 
 ## Learn customs
 
@@ -25,7 +29,7 @@ A short introduction to customs, told as the trip of one parcel, with a small qu
 
 The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
 
-The game uses made-up data. There is no server and no database: the C# code runs in the browser. Your badges are saved only in your own browser.
+The game uses made-up data. There is no server: the C# code runs in the browser, and so does the small SQLite database for the case. Your badges are saved only in your own browser.
 
 The game has a light and a dark theme. It follows your computer until you choose one with the button in the menu.
 
@@ -35,6 +39,7 @@ Sounds are off until you turn them on. They are made in code with the Web Audio 
 
 - C# and .NET 10
 - Blazor WebAssembly
+- SQLite in the browser with [sql.js](https://github.com/sql-js/sql.js) (MIT license)
 - NUnit
 - GitHub Actions and GitHub Pages
 

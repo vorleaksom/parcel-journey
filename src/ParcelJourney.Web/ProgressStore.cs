@@ -1,6 +1,7 @@
 using Microsoft.JSInterop;
 using ParcelJourney.Core;
 using ParcelJourney.Core.Customs;
+using ParcelJourney.Core.Detective;
 
 namespace ParcelJourney.Web;
 
@@ -38,6 +39,15 @@ public class ProgressStore
     {
         var progress = await LoadAsync();
         var newBadges = progress.AddChecklist(checklist);
+        await SaveAsync(progress);
+
+        return newBadges;
+    }
+
+    public async Task<IReadOnlyList<Badge>> AddCaseAsync(Investigation investigation)
+    {
+        var progress = await LoadAsync();
+        var newBadges = progress.AddCase(investigation);
         await SaveAsync(progress);
 
         return newBadges;
