@@ -11,6 +11,8 @@ public class CustomsToolsTests
     [TestCase("Cat toy", DescriptionLevel.AlmostThere)]
     [TestCase("toy toy toy", DescriptionLevel.AlmostThere)]
     [TestCase("Wool cat toy", DescriptionLevel.Good)]
+    [TestCase("Paper cookbook", DescriptionLevel.Good)]
+    [TestCase("wireless headphones", DescriptionLevel.Good)]
     [TestCase("Men's knitted cotton sweater, gift", DescriptionLevel.Good)]
     [TestCase("Two steel springs for a woodworking machine", DescriptionLevel.Good)]
     public void Check_ReturnsTheRightLevel(string description, DescriptionLevel expected)

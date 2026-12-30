@@ -5,7 +5,7 @@ public class Journey
     public const string FromCity = "Phnom Penh";
     public const string ToCity = "Tokyo";
 
-    private const int ThreeStarHappiness = 70;
+    private const int ThreeStarHappiness = 73;
     private const int TwoStarHappiness = 40;
 
     private readonly IReadOnlyList<Problem> _problems;

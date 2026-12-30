@@ -119,6 +119,20 @@ public class JourneyTests
         });
     }
 
+    [TestCase("A surprise tax bill", "Sit on the bill")]
+    [TestCase("Nobody is home", "Leave it at the door")]
+    public void Stars_WithABadChoice_AreNotThree(string problemTitle, string choiceText)
+    {
+        var problem = ProblemCatalog.All.Single(item => item.Title == problemTitle);
+        var journey = CreateJourney(DeliveryService.Standard, problem);
+
+        MoveUntilStopped(journey);
+        journey.Solve(problem.Choices.Single(choice => choice.Text == choiceText));
+        MoveUntilStopped(journey);
+
+        Assert.That(journey.Stars, Is.EqualTo(2));
+    }
+
     [Test]
     public void Stars_WithThreePackingMistakes_AreNeverThree()
     {

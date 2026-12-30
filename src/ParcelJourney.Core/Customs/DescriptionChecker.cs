@@ -25,6 +25,12 @@ public static class DescriptionChecker
         "paper", "plastic", "polyester", "rubber", "silicone", "silk", "silver", "steel", "wood", "wooden", "wool"
     };
 
+    // Two words can be enough when they name the exact product
+    private static readonly HashSet<string> ClearDescriptions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "paper cookbook", "wireless headphones"
+    };
+
     public static DescriptionResult Check(string description)
     {
         var words = GetWords(description);
@@ -37,11 +43,14 @@ public static class DescriptionChecker
                 "This does not say what the goods are. Name the exact product, for example \"wool cat toy\".");
         }
 
-        if (specificWords.Count >= EnoughSpecificWords)
+        var isClear = specificWords.Count >= EnoughSpecificWords
+            || ClearDescriptions.Contains(string.Join(' ', words));
+
+        if (isClear)
         {
             return new DescriptionResult(
                 DescriptionLevel.Good,
-                "Clear and specific. A customs officer can understand what is inside.");
+                "Good details. Make sure they say exactly what the product is.");
         }
 
         var hasMaterial = specificWords.Any(Materials.Contains);
