@@ -1,6 +1,7 @@
 @page "/"
 @inject SoundPlayer Sounds
 @inject ProgressStore Store
+@inject PageScroller Scroller
 
 @if (_journey == null)
 {
@@ -25,7 +26,7 @@ else
 
     <div class="@(IsDelivered ? "journey delivered" : "journey")">
         <div class="journey-main">
-            <section class="card">
+            <section class="card journey-card">
                 <JourneyTrack Journey="_journey" />
                 <Scene Journey="_journey" Lesson="_lesson" />
                 <JourneyNumbers Journey="_journey" />
@@ -97,6 +98,10 @@ else
         _lesson = new Lesson(problem, choice, happinessBefore - _journey.Happiness);
 
         await Sounds.PlayAsync(Sound.Click);
+
+        // Blazor draws the new card only after this pause
+        await Task.Yield();
+        await Scroller.ShowAsync(".lesson-card");
     }
 
     private async Task ContinueAsync()
@@ -114,6 +119,10 @@ else
     // The parcel moves by itself until there is a problem or it is delivered
     private async Task TravelAsync(Journey journey)
     {
+        StateHasChanged();
+        await Task.Yield();
+        await Scroller.ShowAsync(".journey-card");
+
         while (journey.Status == JourneyStatus.InTransit)
         {
             StateHasChanged();
@@ -126,6 +135,9 @@ else
         {
             _newBadges = await Store.AddJourneyAsync(journey);
         }
+
+        StateHasChanged();
+        await Scroller.ShowAsync(journey.Status == JourneyStatus.Delivered ? ".result-card" : ".problem-card");
     }
 
     private static Sound GetSound(Journey journey)

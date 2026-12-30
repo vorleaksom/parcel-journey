@@ -1,9 +1,7 @@
-@inject IJSRuntime Js
-
 <section class="card word-section">
     <h2>Customs words</h2>
     <p class="hint">Do you know them? Turn a card to see the meaning.</p>
-    <div class="word-cards" @ref="_cards">
+    <div class="word-cards">
         @foreach (var word in Words)
         {
             var isOpen = _open.Contains(word);
@@ -34,17 +32,8 @@
         new("✅", "Clearance", "The moment customs agrees that the parcel can enter the country.")
     ];
 
-    private readonly HashSet<Word> _open = [];
-    private ElementReference _cards;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/cards.js");
-            await module.InvokeVoidAsync("peek", _cards);
-        }
-    }
+    // The first card starts open, so people see that the cards can turn
+    private readonly HashSet<Word> _open = [Words[0]];
 
     private void Turn(Word word)
     {
