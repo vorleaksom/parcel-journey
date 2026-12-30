@@ -2,8 +2,6 @@ namespace ParcelJourney.Core;
 
 public static class ProblemCatalog
 {
-    public const int ProblemsPerJourney = 2;
-
     public static readonly Problem FlightDelay = new()
     {
         Step = JourneyStep.Flight,
@@ -30,6 +28,7 @@ public static class ProblemCatalog
     public static readonly Problem CustomsCheck = new()
     {
         Step = JourneyStep.Customs,
+        CausedBy = PackingMistake.VagueDescription,
         Title = "Customs check",
         Description = "The customs officer wants to know what is inside. What should the cat do?",
         RealLife = "Customs uses the invoice to check what is inside and how much it is worth. Wrong or missing information is a common reason for delays, and calling a purchase a gift is a false declaration.",
@@ -61,6 +60,7 @@ public static class ProblemCatalog
     public static readonly Problem WrongAddress = new()
     {
         Step = JourneyStep.Delivery,
+        CausedBy = PackingMistake.ShortAddress,
         Title = "House number is missing",
         Description = "The cat found the street, but not the house. What should it do?",
         RealLife = "An incomplete address is a common reason for a failed delivery. Check the house number and add a phone number, so the courier can reach you.",
@@ -92,6 +92,7 @@ public static class ProblemCatalog
     public static readonly Problem DamagedBox = new()
     {
         Step = JourneyStep.ExportHub,
+        CausedBy = PackingMistake.ThinBox,
         Title = "The box is damaged",
         Description = "A corner of the box is open at the export hub. What should the cat do?",
         RealLife = "Parcels are moved and sorted many times on the way. A strong box with padding inside protects the product best.",
@@ -153,7 +154,7 @@ public static class ProblemCatalog
     {
         Step = JourneyStep.Customs,
         Title = "The price does not match",
-        Description = "The declaration says $15, but the invoice says $50. What should the cat do?",
+        Description = "The declaration says $50, but the invoice says $150. What should the cat do?",
         RealLife = "Duty and tax are calculated from the value, so customs can compare the declaration with the invoice. Both must show the price that was really paid.",
         Choices =
         [
@@ -171,7 +172,7 @@ public static class ProblemCatalog
             },
             new ProblemChoice
             {
-                Text = "Change the invoice to $15",
+                Text = "Change the invoice to $50",
                 Result = "The officer noticed the new number. A false invoice is illegal, and there was a fine.",
                 DelayDays = 3,
                 ExtraCost = 15,
@@ -185,7 +186,7 @@ public static class ProblemCatalog
         Step = JourneyStep.Customs,
         Title = "A surprise tax bill",
         Description = "The customer did not know about the import tax, and the parcel has to wait. What should the cat do?",
-        RealLife = "The price in an online shop does not always include duty and import tax. Check who pays them before you order.",
+        RealLife = "The price in an online shop does not always include duty and import tax. Many countries do not charge them on low-value parcels, so check the limit and who pays before you order.",
         Choices =
         [
             new ProblemChoice
@@ -252,12 +253,22 @@ public static class ProblemCatalog
         NobodyHome
     ];
 
-    // A journey has at most one problem at each step
-    public static IReadOnlyList<Problem> PickRandom(Random random, string contents)
+    // Every packing mistake brings its own problem, and there is always one surprise at another step.
+    // A surprise that the player has not met yet comes first.
+    public static IReadOnlyList<Problem> PickRandom(Random random, Parcel parcel, IReadOnlyCollection<string> metTitles)
     {
-        var problems = All.Where(problem => problem.OnlyFor == null || problem.OnlyFor == contents).ToArray();
-        random.Shuffle(problems);
+        var fromPacking = All
+            .Where(problem => problem.CausedBy != null && parcel.Mistakes.Contains(problem.CausedBy.Value))
+            .ToList();
+        var surprises = All
+            .Where(problem => problem.CausedBy == null)
+            .Where(problem => problem.OnlyFor == null || problem.OnlyFor == parcel.Contents)
+            .Where(problem => fromPacking.All(other => other.Step != problem.Step))
+            .ToList();
+        var newSurprises = surprises.Where(problem => !metTitles.Contains(problem.Title)).ToList();
+        var candidates = newSurprises.Count > 0 ? newSurprises : surprises;
+        var surprise = candidates[random.Next(candidates.Count)];
 
-        return problems.DistinctBy(problem => problem.Step).Take(ProblemsPerJourney).ToList();
+        return [.. fromPacking, surprise];
     }
 }

@@ -7,6 +7,9 @@ public class Problem
     // Empty when the problem can happen with every item
     public string? OnlyFor { get; init; }
 
+    // Empty when the problem has nothing to do with the packing
+    public PackingMistake? CausedBy { get; init; }
+
     public required string Title { get; init; }
 
     public required string Description { get; init; }

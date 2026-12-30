@@ -128,7 +128,7 @@ public class Journey
         {
             JourneyStep.OrderPlaced => $"Order placed. The cat is packing the {Parcel.Contents}.",
             JourneyStep.PickedUp => $"The cat picked up the parcel in {FromCity}.",
-            JourneyStep.ExportHub => "The parcel is sorted at the export hub.",
+            JourneyStep.ExportHub => "The parcel is sorted at the export hub, and Cambodian customs gets its details.",
             JourneyStep.Flight => $"The parcel is ready to fly to {ToCity}.",
             JourneyStep.Customs => $"The parcel arrived at customs in {ToCity}.",
             JourneyStep.Delivery => "The cat is out for delivery.",

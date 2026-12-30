@@ -10,7 +10,7 @@ public static class BadgeCatalog
 
     public static readonly Badge CustomsExpert = new("🧢", "Customs Expert", "Get every answer right in the document checklist on the Learn page.");
 
-    public static readonly Badge JourneyMaster = new("🗺️", "Journey Master", "Meet all eight problems. One of them only happens with headphones.");
+    public static readonly Badge JourneyMaster = new("🗺️", "Journey Master", "Meet all eight problems. Some need headphones or careless packing.");
 
     public static readonly IReadOnlyList<Badge> All = [PerfectDelivery, SpeedyCourier, HappyCustomer, CustomsExpert, JourneyMaster];
 }

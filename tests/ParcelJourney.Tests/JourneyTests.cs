@@ -101,7 +101,7 @@ public class JourneyTests
         Assert.That(express.Happiness, Is.LessThan(standard.Happiness));
     }
 
-    // Three stars must always be possible, whatever problems the visitor gets
+    // Three stars must always be possible with one packing mistake or none
     [Test]
     public void Stars_WithTheBestAndTheWorstChoices(
         [Values("Standard", "Express")] string serviceName,
@@ -120,13 +120,52 @@ public class JourneyTests
     }
 
     [Test]
-    public void PickRandom_ReturnsProblemsAtDifferentSteps()
+    public void Stars_WithThreePackingMistakes_AreNeverThree()
     {
-        for (var seed = 0; seed < 200; seed++)
-        {
-            var problems = ProblemCatalog.PickRandom(new Random(seed), "headphones");
+        var journey = CreateJourney(DeliveryService.Standard, ProblemCatalog.DamagedBox, ProblemCatalog.FlightDelay, ProblemCatalog.CustomsCheck, ProblemCatalog.WrongAddress);
 
-            Assert.That(problems, Has.Count.EqualTo(ProblemCatalog.ProblemsPerJourney));
+        while (journey.Status != JourneyStatus.Delivered)
+        {
+            MoveUntilStopped(journey);
+
+            if (journey.ActiveProblem != null)
+            {
+                journey.Solve(journey.ActiveProblem.Choices.MinBy(choice => choice.DelayDays * 10 + choice.ExtraCost + choice.TrustLost)!);
+            }
+        }
+
+        Assert.That(journey.Stars, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void PickRandom_GivesOneProblemForEachMistakeAndOneSurprise(
+        [Values] bool hasThinBox,
+        [Values] bool hasVagueDescription,
+        [Values] bool hasShortAddress)
+    {
+        var mistakes = new List<PackingMistake>();
+
+        if (hasThinBox)
+        {
+            mistakes.Add(PackingMistake.ThinBox);
+        }
+
+        if (hasVagueDescription)
+        {
+            mistakes.Add(PackingMistake.VagueDescription);
+        }
+
+        if (hasShortAddress)
+        {
+            mistakes.Add(PackingMistake.ShortAddress);
+        }
+
+        for (var seed = 0; seed < 50; seed++)
+        {
+            var problems = ProblemCatalog.PickRandom(new Random(seed), CreateParcel("headphones", mistakes), []);
+
+            Assert.That(problems.Where(problem => problem.CausedBy != null).Select(problem => problem.CausedBy!.Value), Is.EquivalentTo(mistakes));
+            Assert.That(problems, Has.Count.EqualTo(mistakes.Count + 1));
             Assert.That(problems.Select(problem => problem.Step), Is.Unique);
         }
     }
@@ -139,9 +178,22 @@ public class JourneyTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All));
-            Assert.That(withBook, Is.EquivalentTo(ProblemCatalog.All.Except([ProblemCatalog.BatteryInside])));
+            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All.Where(problem => problem.CausedBy == null)));
+            Assert.That(withBook, Is.EquivalentTo(withHeadphones.Except([ProblemCatalog.BatteryInside])));
         });
+    }
+
+    [Test]
+    public void PickRandom_WhenOneSurpriseIsStillNew_PicksIt()
+    {
+        var metTitles = ProblemCatalog.All.Select(problem => problem.Title).Except([ProblemCatalog.NobodyHome.Title]).ToList();
+
+        for (var seed = 0; seed < 50; seed++)
+        {
+            var problems = ProblemCatalog.PickRandom(new Random(seed), CreateParcel("book", []), metTitles);
+
+            Assert.That(problems, Is.EqualTo(new[] { ProblemCatalog.NobodyHome }));
+        }
     }
 
     // Every pair that can happen on one journey, in the order of the steps
@@ -157,8 +209,16 @@ public class JourneyTests
     private static HashSet<Problem> PickManyTimes(string contents)
     {
         return Enumerable.Range(0, 200)
-            .SelectMany(seed => ProblemCatalog.PickRandom(new Random(seed), contents))
+            .SelectMany(seed => ProblemCatalog.PickRandom(new Random(seed), CreateParcel(contents, []), []))
             .ToHashSet();
+    }
+
+    private static Parcel CreateParcel(string contents, IReadOnlyList<PackingMistake> mistakes)
+    {
+        return new Parcel(contents, DeliveryService.Standard)
+        {
+            Mistakes = mistakes
+        };
     }
 
     private static Journey CreateJourney(DeliveryService service, params Problem[] problems)

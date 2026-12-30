@@ -11,6 +11,7 @@
     </p>
     <h2>@Title</h2>
     <p>@Summary</p>
+    <p class="hint">@PackingNote</p>
     <button class="button button-main" type="button" @onclick="OnRestart">Send another parcel</button>
     <button class="button button-light" type="button" @onclick="ShareAsync">@(_isCopied ? "Copied! Send it to a friend" : "Copy my result")</button>
     @if (!_canCopy)
@@ -66,6 +67,19 @@
                 3 => "Purr-fect delivery!",
                 2 => "Not bad, human.",
                 _ => "The cat needs a nap after this one."
+            };
+        }
+    }
+
+    private string PackingNote
+    {
+        get
+        {
+            return Journey.Parcel.Mistakes.Count switch
+            {
+                0 => "Your careful packing prevented three problems.",
+                1 => "Better packing can prevent one of these problems.",
+                _ => $"Better packing can prevent {Journey.Parcel.Mistakes.Count} of these problems."
             };
         }
     }

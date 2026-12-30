@@ -43,6 +43,7 @@
             <div><dt>Import tax<small>(customs value + duty) × @request.TaxRate%</small></dt><dd>@Format(result.Tax)</dd></div>
             <div class="total"><dt>Duty and tax to pay</dt><dd>@Format(result.TotalToPay)</dd></div>
         </dl>
+        <p class="estimate-note">Illustrative estimate — actual customs charges may differ.</p>
     }
 
     <p class="hint">Use one currency for all amounts, and look up the rates on the customs website of the destination country. This estimate does not include special taxes (for example on alcohol) or the courier's fee. Many countries charge less or nothing below a certain value, and each country sets its own limit.</p>

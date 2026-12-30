@@ -11,6 +11,10 @@
         <h3>In real life</h3>
         <p>@Lesson.Problem.RealLife</p>
     </div>
+    @if (Advice != null)
+    {
+        <p class="advice"><strong>You can avoid this:</strong> @Advice</p>
+    }
     <button class="button button-main" type="button" @onclick="OnContinue">Continue</button>
 </section>
 
@@ -20,6 +24,20 @@
 
     [Parameter, EditorRequired]
     public EventCallback OnContinue { get; set; }
+
+    private string? Advice
+    {
+        get
+        {
+            return Lesson.Problem.CausedBy switch
+            {
+                PackingMistake.ThinBox => "choose a strong box next time.",
+                PackingMistake.VagueDescription => "write exactly what is inside next time.",
+                PackingMistake.ShortAddress => "write the full address next time.",
+                _ => null
+            };
+        }
+    }
 
     private List<string> GetEffects()
     {

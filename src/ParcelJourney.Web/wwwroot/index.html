@@ -18,6 +18,12 @@
         const savedTheme = localStorage.getItem("theme");
         const systemTheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = savedTheme || systemTheme;
+
+        function toggleTheme() {
+            const page = document.documentElement;
+            page.dataset.theme = page.dataset.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("theme", page.dataset.theme);
+        }
     </script>
     <script type="importmap"></script>
 </head>

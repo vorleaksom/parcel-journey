@@ -6,9 +6,10 @@ Ever wondered why your parcel is late? This small game explains it: help the cat
 
 ## How it works
 
-- Choose what to send, and Standard or Express delivery.
+- Choose what to send, how to pack it, and Standard or Express delivery.
 - The parcel moves through six steps: order, pick-up, export hub, flight, customs and delivery.
-- Two of eight possible problems happen on each journey, such as a storm, a customs check, a surprise tax bill or a damaged box. Some depend on the item: only headphones have a battery.
+- Each packing mistake brings its own problem: a thin box gets damaged, a vague description is stopped at customs, and a short address makes the delivery fail.
+- Every journey also has one surprise, such as a storm or a tax bill. Some depend on the item: only headphones have a battery.
 - After each choice, a short tip explains what happens in real life.
 - Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars, and you can copy it to challenge a friend.
 - Five badges give you a reason to play again, such as meeting all eight problems.
@@ -25,6 +26,8 @@ A short introduction to customs, told as the trip of one parcel, with a small qu
 The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
 
 The game uses made-up data. There is no server and no database: the C# code runs in the browser. Your badges are saved only in your own browser.
+
+The game has a light and a dark theme. It follows your computer until you choose one with the button in the menu.
 
 Sounds are off until you turn them on. They are made in code with the Web Audio API, so there are no audio files.
 

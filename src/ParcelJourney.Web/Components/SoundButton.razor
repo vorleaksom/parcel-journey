@@ -1,6 +1,6 @@
 @inject SoundPlayer Sounds
 
-<button class="sound-button" type="button" aria-label="Sound" aria-pressed="@(Sounds.IsOn ? "true" : "false")" title="@(Sounds.IsOn ? "Turn the sound off" : "Turn the sound on")" @onclick="Sounds.ToggleAsync">
+<button class="icon-button sound-button" type="button" aria-label="Sound" aria-pressed="@(Sounds.IsOn ? "true" : "false")" title="@(Sounds.IsOn ? "Turn the sound off" : "Turn the sound on")" @onclick="Sounds.ToggleAsync">
     <svg viewBox="0 0 24 24" aria-hidden="true">
         <path class="speaker" d="M3 9h4l6-5v16l-6-5H3Z" />
         @if (Sounds.IsOn)

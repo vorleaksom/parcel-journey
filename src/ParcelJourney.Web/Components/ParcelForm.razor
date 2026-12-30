@@ -14,6 +14,34 @@
     </fieldset>
 
     <fieldset>
+        <legend>How do you pack it?</legend>
+        <div class="packing">
+            <div class="packing-choices">
+                @foreach (var choice in PackingChoices)
+                {
+                    <div role="radiogroup" aria-label="@choice.Name">
+                        <p class="packing-name">@choice.Name</p>
+                        <div class="options">
+                            @foreach (var option in choice.Options)
+                            {
+                                <label class="option">
+                                    <input type="radio" name="@choice.Mistake" value="@(option.IsCareful ? "careful" : "careless")" checked="@(GetOption(choice.Mistake) == option)" @onchange="() => ChoosePacking(choice.Mistake, option)" />
+                                    <span><span class="option-icon" aria-hidden="true">@option.Icon</span>@GetLabel(option)</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <ParcelPreview HasStrongBox="GetOption(PackingMistake.ThinBox)?.IsCareful" Description="@GetChosenLabel(PackingMistake.VagueDescription)" Address="@GetChosenLabel(PackingMistake.ShortAddress)" />
+            @if (_packing.Count > 0)
+            {
+                <p class="packing-comment" aria-hidden="true">🐱 @_comment</p>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset>
         <legend>How fast?</legend>
         <div class="options">
             @foreach (var service in Services)
@@ -27,23 +55,53 @@
         <p class="hint">Express customers get unhappy faster when a parcel is late.</p>
     </fieldset>
 
-    <button class="button button-main" type="button" disabled="@_isLeaving" @onclick="SendAsync">Send parcel</button>
+    <button class="button button-main" type="button" disabled="@(_isLeaving || !IsPacked)" @onclick="SendAsync">Send parcel</button>
+    @if (!IsPacked)
+    {
+        <p class="hint">Choose the box, the description and the address first.</p>
+    }
 </section>
 
 <StartScene ItemName="@_item.Name" Comment="@_comment" IsExpress="_service == DeliveryService.Express" IsLeaving="_isLeaving" />
 </div>
 
 @code {
-    private record Item(string Icon, string Label, string Name, string Comment);
+    private record Item(string Icon, string Label, string Name, string Description, string Comment);
+
+    private record PackingOption(bool IsCareful, string Icon, string Label, string Comment);
+
+    private record PackingChoice(PackingMistake Mistake, string Name, PackingOption[] Options);
+
+    // The careful description is different for each item
+    private static readonly PackingOption ClearDescription = new(true, "🔎", "", "Now customs knows what it is.");
 
     private static readonly TimeSpan LeavingTime = TimeSpan.FromMilliseconds(900);
 
     private static readonly Item[] Items =
     [
-        new("🧶", "Cat toy", "cat toy", "A cat toy? Let me test it first."),
-        new("📚", "Book", "book", "A book! I promise not to sleep on it."),
-        new("🎧", "Headphones", "headphones", "Headphones? They don't fit my ears."),
-        new("☕", "Coffee", "coffee", "Coffee! Who needs a nap now?")
+        new("🧶", "Cat toy", "cat toy", "Wool cat toy", "A cat toy? Let me test it first."),
+        new("📚", "Book", "book", "Paper cookbook", "A book! I promise not to sleep on it."),
+        new("🎧", "Headphones", "headphones", "Wireless headphones", "Headphones? They don't fit my ears."),
+        new("☕", "Coffee", "coffee", "Roasted coffee beans", "Coffee! Who needs a nap now?")
+    ];
+
+    private static readonly PackingChoice[] PackingChoices =
+    [
+        new(PackingMistake.ThinBox, "Box",
+        [
+            new PackingOption(false, "🛍️", "Thin box", "A thin box? Brave."),
+            new PackingOption(true, "📦", "Strong box", "A strong box! I could nap in it.")
+        ]),
+        new(PackingMistake.VagueDescription, "Description",
+        [
+            ClearDescription,
+            new PackingOption(false, "🎁", "Gift", "\"Gift\"? Officer Cat won't like that.")
+        ]),
+        new(PackingMistake.ShortAddress, "Address",
+        [
+            new PackingOption(false, "✏️", "Street only", "Only the street? I'll have to guess the door."),
+            new PackingOption(true, "🏠", "Full address", "A full address. Easy delivery!")
+        ])
     ];
 
     private static readonly DeliveryService[] Services = [DeliveryService.Standard, DeliveryService.Express];
@@ -52,9 +110,38 @@
     private DeliveryService _service = Services[0];
     private string _comment = "What should I carry today?";
     private bool _isLeaving;
+    private readonly Dictionary<PackingMistake, PackingOption> _packing = [];
 
     [Parameter, EditorRequired]
     public EventCallback<Parcel> OnSend { get; set; }
+
+    private bool IsPacked
+    {
+        get { return _packing.Count == PackingChoices.Length; }
+    }
+
+    private PackingOption? GetOption(PackingMistake mistake)
+    {
+        return _packing.GetValueOrDefault(mistake);
+    }
+
+    private string GetLabel(PackingOption option)
+    {
+        return option == ClearDescription ? _item.Description : option.Label;
+    }
+
+    private string? GetChosenLabel(PackingMistake mistake)
+    {
+        var option = GetOption(mistake);
+
+        return option == null ? null : GetLabel(option);
+    }
+
+    private void ChoosePacking(PackingMistake mistake, PackingOption option)
+    {
+        _packing[mistake] = option;
+        _comment = option.Comment;
+    }
 
     private void ChooseItem(Item item)
     {
@@ -75,7 +162,10 @@
         _comment = "Here we go!";
         await Task.Delay(LeavingTime);
 
-        var parcel = new Parcel(_item.Name, _service);
+        var parcel = new Parcel(_item.Name, _service)
+        {
+            Mistakes = _packing.Where(choice => !choice.Value.IsCareful).Select(choice => choice.Key).ToList()
+        };
         await OnSend.InvokeAsync(parcel);
     }
 }

@@ -6,10 +6,18 @@
 {
     <section class="intro">
         <h1>Send a parcel with the cat</h1>
-        <p>Ever wondered why your parcel is late? Help the cat deliver one from @Journey.FromCity to @Journey.ToCity. Two things will go wrong, and you decide what to do.</p>
+        <p>Ever wondered why your parcel is late? Help the cat deliver one from @Journey.FromCity to @Journey.ToCity. Pack it well, and decide what to do when something goes wrong.</p>
+        <LearningNote />
     </section>
 
     <ParcelForm OnSend="SendAsync" />
+
+    @if (_progress != null)
+    {
+        <div class="start-badges">
+            <BadgeShelf Progress="_progress" NewBadges="[]" />
+        </div>
+    }
 }
 else
 {
@@ -54,9 +62,15 @@ else
     private PlayerProgress? _progress;
     private IReadOnlyList<Badge> _newBadges = [];
 
+    protected override async Task OnInitializedAsync()
+    {
+        _progress = await Store.LoadAsync();
+    }
+
     private async Task SendAsync(Parcel parcel)
     {
-        var problems = ProblemCatalog.PickRandom(Random.Shared, parcel.Contents);
+        var progress = await Store.LoadAsync();
+        var problems = ProblemCatalog.PickRandom(Random.Shared, parcel, progress.ProblemTitles);
         _journey = new Journey(parcel, problems);
 
         await TravelAsync(_journey);
@@ -104,7 +118,6 @@ else
         if (journey.Status == JourneyStatus.Delivered)
         {
             _newBadges = await Store.AddJourneyAsync(journey);
-            _progress = await Store.LoadAsync();
         }
     }
 

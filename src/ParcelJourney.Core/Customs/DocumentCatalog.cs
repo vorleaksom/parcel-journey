@@ -48,15 +48,15 @@ public static class DocumentCatalog
                 new DocumentAnswer(OriginCertificate, NotNeeded, "Nobody asks for a lower duty rate here.")
             ]),
         new DocumentScenario(
-            "Five boxes of books",
-            "A bookshop in Tokyo orders 100 books from Phnom Penh. They travel by air in five boxes.",
+            "Five boxes of cat toys",
+            "A pet shop in Tokyo orders 100 cotton cat toys from Phnom Penh. They travel by air in five boxes.",
             [
-                new DocumentAnswer(Invoice, Needed, "It shows the titles, the quantity and the price of the books."),
-                new DocumentAnswer(PackingList, Needed, "With five boxes, customs and the bookshop must know what is in each one."),
-                new DocumentAnswer(AirWaybill, Needed, "The books travel by air. One air waybill can cover all five boxes."),
+                new DocumentAnswer(Invoice, Needed, "It shows the type of toy, the quantity and the price."),
+                new DocumentAnswer(PackingList, Needed, "With five boxes, customs and the pet shop must know what is in each one."),
+                new DocumentAnswer(AirWaybill, Needed, "The toys travel by air. One air waybill can cover all five boxes."),
                 new DocumentAnswer(Declaration, Needed, "Goods for a shop must be declared, like any other import."),
-                new DocumentAnswer(Permit, NotNeeded, "Ordinary books normally do not need a permit."),
-                new DocumentAnswer(OriginCertificate, NotNeeded, "The bookshop does not ask for a lower duty rate.")
+                new DocumentAnswer(Permit, NotNeeded, "Cotton cat toys are normally not controlled products."),
+                new DocumentAnswer(OriginCertificate, NotNeeded, "The pet shop does not ask for a lower duty rate.")
             ]),
         new DocumentScenario(
             "Coffee for a café",
