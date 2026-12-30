@@ -1,4 +1,5 @@
 @inject SoundPlayer Sounds
+@inject ProgressStore Store
 
 <section class="card documents">
     <h2>Which documents does it need?</h2>
@@ -12,6 +13,10 @@
                 <p>@(HasGoodScore ? "Your paperwork is in order. That is the nicest thing I can say." : "Not bad! Paperwork is hard, even with four paws.")</p>
             </div>
         </div>
+        @foreach (var badge in _newBadges)
+        {
+            <p class="new-badge" role="status">New badge: @badge.Icon @badge.Name</p>
+        }
         <div class="quiz-buttons">
             <a class="button button-main" href="">Deliver a parcel with the cat</a>
             <button class="button button-light" type="button" @onclick="Restart">Try again</button>
@@ -57,7 +62,7 @@
                 </div>
             </div>
             <div class="quiz-buttons">
-                <button class="button button-main" type="button" @onclick="_checklist.MoveNext">@(_checklist.Number == _checklist.Total ? "See my result" : "Next shipment")</button>
+                <button class="button button-main" type="button" @onclick="MoveNextAsync">@(_checklist.Number == _checklist.Total ? "See my result" : "Next shipment")</button>
             </div>
         }
         else
@@ -73,6 +78,7 @@
     private const int GoodScore = 15;
 
     private DocumentChecklist _checklist = new(DocumentCatalog.Scenarios);
+    private IReadOnlyList<Badge> _newBadges = [];
 
     private bool HasGoodScore
     {
@@ -91,8 +97,19 @@
         await Sounds.PlayAsync(IsPerfect ? Sound.Stamp : Sound.Wrong);
     }
 
+    private async Task MoveNextAsync()
+    {
+        _checklist.MoveNext();
+
+        if (_checklist.IsFinished)
+        {
+            _newBadges = await Store.AddChecklistAsync(_checklist);
+        }
+    }
+
     private void Restart()
     {
+        _newBadges = [];
         _checklist = new DocumentChecklist(DocumentCatalog.Scenarios);
     }
 

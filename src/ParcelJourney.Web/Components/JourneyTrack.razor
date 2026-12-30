@@ -1,20 +1,21 @@
-<ol class="track" style="--progress: @ProgressPercent%">
-    @foreach (var step in Steps)
-    {
-        <li class="@GetStepClass(step)" aria-current="@(step == Journey.CurrentStep ? "step" : null)">@GetLabel(step)</li>
-    }
-</ol>
+<div class="track" style="--step: @((int)Journey.CurrentStep)">
+    <span class="track-parcel" aria-hidden="true"><span>📦</span></span>
+    <ol>
+        @foreach (var step in Steps)
+        {
+            <li class="@GetStepClass(step)" aria-current="@(step == Journey.CurrentStep ? "step" : null)">
+                <span class="step-icon" aria-hidden="true"><span>@GetIcon(step)</span></span>
+                <span class="step-name">@GetLabel(step)</span>
+            </li>
+        }
+    </ol>
+</div>
 
 @code {
     private static readonly JourneyStep[] Steps = Enum.GetValues<JourneyStep>();
 
     [Parameter, EditorRequired]
     public required Journey Journey { get; set; }
-
-    private int ProgressPercent
-    {
-        get { return (int)Journey.CurrentStep * 100 / (Steps.Length - 1); }
-    }
 
     private string GetStepClass(JourneyStep step)
     {
@@ -29,6 +30,19 @@
         }
 
         return step < Journey.CurrentStep ? "done" : "";
+    }
+
+    private static string GetIcon(JourneyStep step)
+    {
+        return step switch
+        {
+            JourneyStep.OrderPlaced => "🛒",
+            JourneyStep.PickedUp => "🚚",
+            JourneyStep.ExportHub => "🏭",
+            JourneyStep.Flight => "✈️",
+            JourneyStep.Customs => "🛃",
+            _ => "🏠"
+        };
     }
 
     private static string GetLabel(JourneyStep step)

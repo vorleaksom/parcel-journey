@@ -1,5 +1,6 @@
 @page "/"
 @inject SoundPlayer Sounds
+@inject ProgressStore Store
 
 @if (_journey == null)
 {
@@ -17,7 +18,7 @@ else
     <div class="journey">
         <section class="card">
             <JourneyTrack Journey="_journey" />
-            <Scene Journey="_journey" />
+            <Scene Journey="_journey" Lesson="_lesson" />
             <JourneyNumbers Journey="_journey" />
         </section>
 
@@ -33,6 +34,11 @@ else
             else if (_journey.Status == JourneyStatus.Delivered)
             {
                 <ResultCard Journey="_journey" OnRestart="Restart" />
+
+                @if (_progress != null)
+                {
+                    <BadgeShelf Progress="_progress" NewBadges="_newBadges" />
+                }
             }
 
             <TrackingHistory Events="_journey.History" />
@@ -45,6 +51,8 @@ else
 
     private Journey? _journey;
     private Lesson? _lesson;
+    private PlayerProgress? _progress;
+    private IReadOnlyList<Badge> _newBadges = [];
 
     private async Task SendAsync(Parcel parcel)
     {
@@ -91,6 +99,12 @@ else
             await Task.Delay(StepTime);
             journey.MoveNext();
             await Sounds.PlayAsync(GetSound(journey));
+        }
+
+        if (journey.Status == JourneyStatus.Delivered)
+        {
+            _newBadges = await Store.AddJourneyAsync(journey);
+            _progress = await Store.LoadAsync();
         }
     }
 

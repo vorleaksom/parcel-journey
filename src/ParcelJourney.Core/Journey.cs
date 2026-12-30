@@ -22,6 +22,11 @@ public class Journey
 
     public Parcel Parcel { get; }
 
+    public IReadOnlyList<Problem> Problems
+    {
+        get { return _problems; }
+    }
+
     public JourneyStep CurrentStep { get; private set; } = JourneyStep.OrderPlaced;
 
     public JourneyStatus Status { get; private set; } = JourneyStatus.InTransit;

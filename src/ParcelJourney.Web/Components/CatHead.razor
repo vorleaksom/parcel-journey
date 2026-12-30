@@ -12,7 +12,23 @@
         <path class="glasses-shine" d="m144 146 16-18M222 146l16-18" />
         <path class="cat-line" d="M180 192q22 16 44-4" />
     }
-    else if (IsHappy)
+    else if (Mood == CatMood.Relieved)
+    {
+        <path class="cat-line" d="M138 142q20 20 40 0M222 142q20 20 40 0" />
+        <path class="cat-line" d="M184 196q16 14 32 0" />
+        <path class="puff" d="M322 196q14-10 24 0t24 0M326 216q10-7 18 0t18 0" />
+    }
+    else if (Mood == CatMood.Oops)
+    {
+        <path class="cat-line" d="M136 122l36-12M264 122l-36-12" />
+        <ellipse class="white" cx="158" cy="148" rx="23" ry="24" />
+        <ellipse class="white" cx="242" cy="148" rx="23" ry="24" />
+        <circle class="cat-dark" cx="148" cy="152" r="9" />
+        <circle class="cat-dark" cx="232" cy="152" r="9" />
+        <path class="cat-line" d="M172 200q9-12 18 0t18 0t18 0" />
+        <path class="sweat" d="M306 104q18 24 0 34q-18-10 0-34Z" />
+    }
+    else if (Mood == CatMood.Happy)
     {
         <path class="cat-line" d="M138 154q20-28 40 0M222 154q20-28 40 0" />
         <path class="cat-line" d="M176 192q12 14 24 0q12 14 24 0" />
@@ -29,7 +45,7 @@
                 <circle class="white" cx="247" cy="142" r="5" />
             </g>
         </g>
-        @if (IsWorried)
+        @if (Mood == CatMood.Worried)
         {
             <path class="cat-line" d="M136 114l36-10M264 114l-36-10" />
             <ellipse class="cat-dark" cx="200" cy="204" rx="9" ry="11" />
@@ -43,10 +59,7 @@
 
 @code {
     [Parameter]
-    public bool IsHappy { get; set; }
-
-    [Parameter]
-    public bool IsWorried { get; set; }
+    public CatMood Mood { get; set; }
 
     [Parameter]
     public bool HasGlasses { get; set; }

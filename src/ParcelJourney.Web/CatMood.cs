@@ -4,5 +4,7 @@ public enum CatMood
 {
     Waiting,
     Happy,
-    Worried
+    Worried,
+    Relieved,
+    Oops
 }

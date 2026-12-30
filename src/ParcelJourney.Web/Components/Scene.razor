@@ -9,7 +9,7 @@
             <rect class="road" y="196" width="480" height="34" />
             <path class="road-line slide" d="M0 213h960" />
             <g class="bounce">
-                <g transform="translate(98 34) scale(0.45)"><CatHead IsHappy="IsHappy" IsWorried="IsWorried" /></g>
+                <g transform="translate(98 34) scale(0.45)"><CatHead Mood="Mood" /></g>
                 <rect class="box" x="236" y="86" width="50" height="44" rx="4" />
                 <path class="tape" d="M261 86v44" />
                 <path class="vehicle" d="M124 124h172V92q0-8 8-8h32q8 0 12 7l18 33q4 6 4 12v44H124Z" />
@@ -24,7 +24,7 @@
                 <path class="cloud" d="M40 70a20 20 0 0 1 38-8 16 16 0 0 1 26 18H46a10 10 0 0 1-6-10ZM340 60a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM210 200a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM520 70a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM820 60a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM690 200a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10Z" />
             </g>
             <g class="fly">
-                <g transform="translate(152 12) scale(0.45)"><CatHead IsHappy="IsHappy" IsWorried="IsWorried" /></g>
+                <g transform="translate(152 12) scale(0.45)"><CatHead Mood="Mood" /></g>
                 <path class="vehicle" d="M92 66q-6-8 4-8h22q6 0 10 5l32 41h160q56 0 68 28 4 10-8 14-22 8-60 8H176q-40 0-56-30Z" />
                 <path class="wing" d="M206 132h70l-44 52q-4 5-10 5h-20q-7 0-5-7Z" />
                 <path class="window" d="M326 114h22q20 2 28 14h-50Z" />
@@ -61,7 +61,7 @@
             <g class="@CatMove">
                 <g transform="translate(140 26) scale(0.5)">
                     <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
-                    <CatHead IsHappy="IsHappy" IsWorried="IsWorried" />
+                    <CatHead Mood="Mood" />
                     @if (!IsDelivered)
                     {
                         <rect class="box" x="132" y="246" width="136" height="104" rx="8" />
@@ -99,6 +99,9 @@
     [Parameter, EditorRequired]
     public required Journey Journey { get; set; }
 
+    [Parameter]
+    public Lesson? Lesson { get; set; }
+
     private bool HasProblem
     {
         get { return Journey.Status == JourneyStatus.NeedsAction; }
@@ -132,13 +135,22 @@
         }
     }
 
-    private bool IsWorried
+    private CatMood Mood
     {
-        get { return HasProblem || Journey.Happiness < WorriedBelow; }
-    }
+        get
+        {
+            // After a choice, the cat shows if it was a good idea
+            if (Lesson != null)
+            {
+                return Lesson.Choice.TrustLost > 0 ? CatMood.Oops : CatMood.Relieved;
+            }
 
-    private bool IsHappy
-    {
-        get { return !IsWorried && (IsDelivered || Journey.Happiness >= HappyFrom); }
+            if (HasProblem || Journey.Happiness < WorriedBelow)
+            {
+                return CatMood.Worried;
+            }
+
+            return IsDelivered || Journey.Happiness >= HappyFrom ? CatMood.Happy : CatMood.Waiting;
+        }
     }
 }

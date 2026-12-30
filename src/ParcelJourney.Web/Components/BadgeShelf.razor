@@ -1,0 +1,31 @@
+<section class="card badges">
+    <h2>Badges <small>@Progress.BadgeNames.Count of @BadgeCatalog.All.Count</small></h2>
+    <ul>
+        @foreach (var badge in BadgeCatalog.All)
+        {
+            var isNew = NewBadges.Contains(badge);
+
+            <li class="@(Progress.Has(badge) ? isNew ? "earned new" : "earned" : "locked")">
+                <span class="badge-icon" aria-hidden="true">@badge.Icon</span>
+                <span>
+                    <strong>@badge.Name</strong>
+                    <span class="badge-state">@(Progress.Has(badge) ? isNew ? "New!" : "Earned" : "Locked")</span>
+                    <span class="badge-text">@badge.Description</span>
+                    @if (badge == BadgeCatalog.JourneyMaster && !Progress.Has(badge))
+                    {
+                        <span class="badge-text">@Progress.ProblemTitles.Count of @ProblemCatalog.All.Count so far.</span>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+    <p class="hint">Your badges are saved only in this browser.</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required PlayerProgress Progress { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<Badge> NewBadges { get; set; }
+}
