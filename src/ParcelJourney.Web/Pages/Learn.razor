@@ -12,50 +12,9 @@
     </div>
 </div>
 
-<section class="card">
-    <h2>What happens to the parcel?</h2>
-    <ol class="lessons">
-        @foreach (var lesson in Lessons)
-        {
-            <li>
-                <h3>@lesson.Title</h3>
-                <p>@lesson.Text</p>
-            </li>
-        }
-    </ol>
-</section>
-
-<div class="learn-row">
-    <section class="card">
-        <h2>Customs words</h2>
-        <dl class="words">
-            @foreach (var word in Words)
-            {
-                <div>
-                    <dt>@word.Title</dt>
-                    <dd>@word.Text</dd>
-                </div>
-            }
-        </dl>
-    </section>
-
-    <section class="card">
-        <h2>Who pays the import tax?</h2>
-        <p class="hint">The seller and the buyer can agree on it with an Incoterms® rule in the sales contract. Two rules are common for parcels:</p>
-        <table class="terms">
-            <thead>
-                <tr><th scope="col">Who does it?</th><th scope="col">DAP<small>Delivered at Place</small></th><th scope="col">DDP<small>Delivered Duty Paid</small></th></tr>
-            </thead>
-            <tbody>
-                <tr><th scope="row">Transport to the agreed place</th><td>Seller</td><td>Seller</td></tr>
-                <tr><th scope="row">Import clearance</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
-                <tr><th scope="row">Duty and import tax</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
-            </tbody>
-        </table>
-        <p class="terms-example"><strong>Example:</strong> you buy headphones for $150. With DAP, the courier may ask you to pay the import tax before the delivery. With DDP, the shop takes care of it.</p>
-        <p class="hint">Incoterms® 2020 has 11 rules, and these are only two of them. They share the work between a seller and a buyer. They do not replace customs law.</p>
-    </section>
-</div>
+<CustomsTrip />
+<WordCards />
+<TaxTerms />
 
 <DocumentCheck />
 
@@ -84,27 +43,7 @@
 </div>
 
 @code {
-    private record Note(string Title, string Text);
-
     private static readonly Journey Truck = CreateTruckJourney();
-
-    private static readonly Note[] Lessons =
-    [
-        new("The sender declares it", "The customs declaration says what is inside, what it is worth, who sends it and who receives it."),
-        new("Customs reads the data", "Customs checks the information, often before the parcel arrives. Missing or vague details can stop the parcel."),
-        new("Some parcels are checked", "An officer may ask for the invoice, scan the parcel or open it."),
-        new("Duty and tax are calculated", "The amount depends on the product, its value and the country where it was made."),
-        new("The parcel is released", "When everything is correct and paid, the courier can deliver it.")
-    ];
-
-    private static readonly Note[] Words =
-    [
-        new("HS code", "A product number used around the world. The first six digits are the same in the countries that use the system, and each country can add more."),
-        new("Customs value", "The value used to calculate the duty. In many countries it includes shipping and insurance."),
-        new("Duty", "A charge on goods from another country. The rate depends on the product and where it was made."),
-        new("Import tax or VAT", "A tax similar to the one you pay in a shop. It is normally charged on the customs value plus the duty."),
-        new("Clearance", "The moment customs agrees that the parcel can enter the country.")
-    ];
 
     // The second step shows the cat in its truck
     private static Journey CreateTruckJourney()

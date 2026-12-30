@@ -1,0 +1,72 @@
+<section class="card trip">
+    <h2>What happens to the parcel?</h2>
+
+    <div class="track" style="--step: @_index; --last: @(Steps.Length - 1)">
+        <span class="track-parcel" aria-hidden="true"><span>📦</span></span>
+        <ol>
+            @for (var i = 0; i < Steps.Length; i++)
+            {
+                var index = i;
+
+                <li class="@GetClass(index)">
+                    <button type="button" aria-label="@Steps[index].Title" aria-current="@(index == _index ? "step" : null)" @onclick="() => Show(index)">
+                        <span class="step-icon" aria-hidden="true"><span>@Steps[index].Icon</span></span>
+                        <span class="step-name">@Steps[index].Name</span>
+                    </button>
+                </li>
+            }
+        </ol>
+    </div>
+
+    <div class="trip-step">
+        <CustomsPicture Step="_index" />
+        <div>
+            <div class="trip-text" aria-live="polite">
+                <p class="quiz-number">Step @(_index + 1) of @Steps.Length</p>
+                <h3>@Steps[_index].Title</h3>
+                <p>@Steps[_index].Text</p>
+            </div>
+            <div class="quiz-buttons">
+                @if (_index < Steps.Length - 1)
+                {
+                    <button class="button button-main" type="button" @onclick="() => Show(_index + 1)">Next step</button>
+                }
+                else
+                {
+                    <button class="button button-main" type="button" @onclick="() => Show(0)">See it again</button>
+                }
+                <button class="button button-light" type="button" disabled="@(_index == 0)" @onclick="() => Show(_index - 1)">Back</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private record TripStep(string Icon, string Name, string Title, string Text);
+
+    private static readonly TripStep[] Steps =
+    [
+        new("📝", "Declare", "The sender declares it", "The customs declaration says what is inside, what it is worth, who sends it and who receives it."),
+        new("💻", "Read", "Customs reads the data", "Customs checks the information, often before the parcel arrives. Missing or vague details can stop the parcel."),
+        new("🔍", "Check", "Some parcels are checked", "An officer may ask for the invoice, scan the parcel or open it."),
+        new("🧮", "Calculate", "Duty and tax are calculated", "The amount depends on the product, its value and the country where it was made."),
+        new("✅", "Release", "The parcel is released", "When everything is correct and paid, the courier can deliver it.")
+    ];
+
+    private int _index;
+
+    private void Show(int index)
+    {
+        _index = index;
+    }
+
+    private string GetClass(int index)
+    {
+        if (index == _index)
+        {
+            return "current";
+        }
+
+        return index < _index ? "done" : "";
+    }
+}

@@ -3,15 +3,36 @@
 @inject SoundPlayer Sounds
 @inject ProgressStore Store
 
-<section class="intro">
-    <h1>Detective Cat</h1>
-    <p>@_investigation.Case.Story Ask the database, follow the clues and name the thief. New to SQL? The cat helps you.</p>
-    <LearningNote Text="The cats and the data are made up, and a real search for a missing parcel is more complicated." />
-</section>
+<div class="case-intro">
+    <section class="intro">
+        <h1>Detective Cat</h1>
+        <p>@_investigation.Case.Story Ask the database, follow the clues and find the cat who did it. New to SQL? The cat helps you.</p>
+        <LearningNote Text="The cats and the data are made up, and a real search for a missing parcel is more complicated." />
+    </section>
+
+    @if (_investigation.Case == CaseCatalog.MissingParcel)
+    {
+        <WarehouseScene IsSolved="_investigation.IsClosed" />
+    }
+    else
+    {
+        <StreetScene IsSolved="_investigation.IsClosed" />
+    }
+</div>
+
+<div class="case-list" role="group" aria-label="Choose a case">
+    @foreach (var item in CaseCatalog.All)
+    {
+        <button type="button" aria-pressed="@(item == _investigation.Case ? "true" : "false")" disabled="@(_isReady == null)" @onclick="() => OpenCaseAsync(item)">
+            <strong>@GetTitle(item)</strong>
+            <span>@string.Join(", ", item.Skills)</span>
+        </button>
+    }
+</div>
 
 <div class="case">
     <section class="card case-board">
-        <h2>Case 1: @_investigation.Case.Title</h2>
+        <h2>@GetTitle(_investigation.Case)</h2>
 
         @if (_investigation.IsClosed)
         {
@@ -30,9 +51,22 @@
                 <h3>In real life</h3>
                 <p>@_investigation.Case.RealLife</p>
             </div>
-            <p>You used <code>SELECT</code>, <code>WHERE</code> and <code>AND</code>. That is how many real investigations start.</p>
+            <p>
+                You practised
+                @foreach (var skill in _investigation.Case.Skills)
+                {
+                    <code class="skill">@skill</code>
+                }
+            </p>
             <div class="quiz-buttons">
-                <a class="button button-main" href="">Send the customer a new parcel</a>
+                @if (NextCase != null)
+                {
+                    <button class="button button-main" type="button" @onclick="() => StartCaseAsync(NextCase)">Next case: @NextCase.Title</button>
+                }
+                else
+                {
+                    <a class="button button-main" href="">Send a new parcel</a>
+                }
                 <button class="button button-light" type="button" @onclick="RestartAsync">Play again</button>
             </div>
         }
@@ -50,19 +84,23 @@
             <p class="quiz-number">Question @_investigation.StepNumber of @_investigation.Case.Steps.Count</p>
             <h3 class="case-question">@Step.Question</h3>
             <p class="case-lesson">@Step.Lesson</p>
+            @if (Step.Example != null)
+            {
+                <JoinPicture Example="Step.Example" />
+            }
 
             <label class="field">
                 Your query
-                <textarea @ref="_input" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" @bind="_query" @bind:event="oninput" @onkeydown="RunWithKeyboardAsync"></textarea>
+                <textarea @ref="_input" rows="@InputRows" spellcheck="false" autocapitalize="off" autocomplete="off" @bind="_query" @bind:event="oninput" @onkeydown="RunWithKeyboardAsync"></textarea>
             </label>
             <div class="sql-words" role="group" aria-label="Add a word to your query">
-                @foreach (var word in SqlWords)
+                @foreach (var word in _investigation.Case.SqlWords)
                 {
                     <button type="button" @onclick="() => InsertAsync(word)">@word</button>
                 }
-                @foreach (var column in Step.Table.Columns)
+                @foreach (var name in Step.Names)
                 {
-                    <button class="column" type="button" @onclick="() => InsertAsync(column)">@column</button>
+                    <button class="column" type="button" @onclick="() => InsertAsync(name)">@name</button>
                 }
             </div>
             <div class="quiz-buttons">
@@ -81,32 +119,34 @@
                 <p class="case-hint" role="status">💡 @Step.Hint</p>
             }
 
-            @if (_result is { Error: null, Rows.Length: > 0 })
-            {
-                <QueryTable Result="_result" />
-            }
+            <div class="case-answer">
+                @if (_result is { Error: null, Rows.Length: > 0 })
+                {
+                    <QueryTable Result="_result" />
+                }
 
-            <div class="officer-row">
-                <DetectiveCat Mood="_mood" />
-                <div class="check @MessageClass" role="status">
-                    <p>@_message</p>
+                <div class="officer-row">
+                    <DetectiveCat Mood="_mood" />
+                    <div class="check @MessageClass" role="status">
+                        <p>@_message</p>
+                    </div>
                 </div>
+
+                @if (_investigation.HasAllClues)
+                {
+                    <h3 class="case-question">@_investigation.Case.FinalQuestion</h3>
+                    <div class="suspects">
+                        @foreach (var suspect in _investigation.Case.Suspects)
+                        {
+                            <button class="button button-light" type="button" @onclick="() => AccuseAsync(suspect)"><span aria-hidden="true">🐈</span> @suspect.Name</button>
+                        }
+                    </div>
+                }
+                else if (_investigation.IsStepSolved)
+                {
+                    <button class="button button-main" type="button" @onclick="MoveNext">Next question</button>
+                }
             </div>
-
-            @if (_investigation.HasAllClues)
-            {
-                <h3 class="case-question">Who took parcel 42?</h3>
-                <div class="suspects">
-                    @foreach (var suspect in _investigation.Case.Suspects)
-                    {
-                        <button class="button button-light" type="button" @onclick="() => AccuseAsync(suspect)"><span aria-hidden="true">🐈</span> @suspect.Name</button>
-                    }
-                </div>
-            }
-            else if (_investigation.IsStepSolved)
-            {
-                <button class="button button-main" type="button" @onclick="MoveNext">Next question</button>
-            }
         }
     </section>
 
@@ -115,7 +155,7 @@
         <p class="hint">Each file is a table in the database. These are its columns.</p>
         @foreach (var table in _investigation.Case.Tables)
         {
-            <h3 class="@(table == Step.Table && !_investigation.IsClosed ? "current" : "")">@table.Name</h3>
+            <h3 class="@(Step.Tables.Contains(table) && !_investigation.IsClosed ? "current" : "")">@table.Name</h3>
             <p>@string.Join(", ", table.Columns)</p>
         }
         <p class="hint">Don't worry, you can't break anything. The tables live only in your browser.</p>
@@ -123,9 +163,7 @@
 </div>
 
 @code {
-    private const string FirstMessage = "Run the query to see the whole table, then change it.";
-
-    private static readonly string[] SqlWords = ["SELECT", "*", "FROM", "WHERE", "AND", "=", ">"];
+    private const string FirstMessage = "Run the query, see what happens, then change it.";
 
     private Investigation _investigation = new(CaseCatalog.MissingParcel);
     private IReadOnlyList<Badge> _newBadges = [];
@@ -136,10 +174,21 @@
     private string _message = "";
     private bool _isHintShown;
     private bool? _isReady;
+    private string? _placeToShow;
 
     private CaseStep Step
     {
         get { return _investigation.CurrentStep; }
+    }
+
+    private DetectiveCase? NextCase
+    {
+        get { return CaseCatalog.All.SkipWhile(item => item != _investigation.Case).Skip(1).FirstOrDefault(); }
+    }
+
+    private int InputRows
+    {
+        get { return Math.Max(3, Step.StartQuery.Split('\n').Length + 1); }
     }
 
     private string MessageClass
@@ -157,17 +206,45 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await RestartAsync();
+        await OpenCaseAsync(_investigation.Case);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_placeToShow != null && _isReady == true)
+        {
+            var place = _placeToShow;
+            _placeToShow = null;
+            await Database.ShowAsync(place);
+        }
     }
 
     private async Task RestartAsync()
     {
-        _investigation = new Investigation(CaseCatalog.MissingParcel);
+        await StartCaseAsync(_investigation.Case);
+    }
+
+    private async Task StartCaseAsync(DetectiveCase detectiveCase)
+    {
+        await OpenCaseAsync(detectiveCase);
+        _placeToShow = ".case-scene";
+    }
+
+    private async Task OpenCaseAsync(DetectiveCase detectiveCase)
+    {
+        _investigation = new Investigation(detectiveCase);
         _newBadges = [];
         _isReady = null;
         StartStep();
 
         _isReady = await Database.OpenAsync(_investigation.Case);
+    }
+
+    private static string GetTitle(DetectiveCase detectiveCase)
+    {
+        var number = CaseCatalog.All.TakeWhile(item => item != detectiveCase).Count() + 1;
+
+        return $"Case {number}: {detectiveCase.Title}";
     }
 
     private void StartStep()
@@ -198,6 +275,7 @@
         var feedback = _investigation.Check(_result);
         _message = feedback.Message;
         _mood = GetMood(feedback, _result);
+        _placeToShow = ".case-answer";
 
         await Sounds.PlayAsync(feedback.IsSolved ? Sound.Right : Sound.Click);
     }
@@ -231,6 +309,7 @@
     {
         _investigation.MoveNext();
         StartStep();
+        _placeToShow = ".case-question";
     }
 
     private async Task AccuseAsync(Suspect suspect)
@@ -238,6 +317,7 @@
         var isRight = _investigation.Accuse(suspect);
         _message = suspect.Reply;
         _mood = CatMood.Oops;
+        _placeToShow = isRight ? ".case-scene" : ".case-answer .officer-row";
 
         if (isRight)
         {

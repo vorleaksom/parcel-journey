@@ -12,7 +12,7 @@ public static class BadgeCatalog
 
     public static readonly Badge JourneyMaster = new("🗺️", "Journey Master", "Meet all eight problems. Some need headphones or careless packing.");
 
-    public static readonly Badge ParcelDetective = new("🕵️", "Parcel Detective", "Solve the case of the missing parcel on the Detective page.");
+    public static readonly Badge ParcelDetective = new("🕵️", "Parcel Detective", "Solve a case on the Detective page.");
 
     public static readonly IReadOnlyList<Badge> All = [PerfectDelivery, SpeedyCourier, HappyCustomer, CustomsExpert, JourneyMaster, ParcelDetective];
 }

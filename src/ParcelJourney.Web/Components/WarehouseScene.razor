@@ -1,0 +1,47 @@
+<svg class="case-scene @(IsSolved ? "solved" : "")" viewBox="0 0 360 200" aria-hidden="true">
+    <rect class="warehouse-wall" width="360" height="200" />
+    <rect class="night" x="26" y="18" width="58" height="50" rx="6" />
+    <circle class="moon" cx="62" cy="38" r="11" />
+    <path class="window-line" d="M55 18v50M26 43h58" />
+    <path class="shelf" d="M112 84h230v7H112ZM112 146h230v7H112ZM118 60h6v124h-6ZM330 60h6v124h-6Z" />
+    <path class="box" d="M136 54h38v30h-38ZM182 44h28v40h-28ZM280 58h42v26h-42ZM136 116h30v30h-30ZM274 106h46v40h-46ZM172 124h26v22h-26Z" />
+    <path class="box-tape" d="M152 54h6v30h-6ZM193 44h6v40h-6ZM298 58h6v26h-6ZM148 116h6v30h-6ZM294 106h6v40h-6Z" />
+    <rect class="warehouse-floor" y="184" width="360" height="16" />
+
+    @if (IsSolved)
+    {
+        <g class="scene-cat mango">
+            <g transform="translate(22 92) scale(0.27)">
+                <path class="cat-body" d="M92 350c-10-96 30-144 108-144s118 48 108 144Z" />
+                <CatHead Mood="CatMood.Happy" />
+            </g>
+        </g>
+        <path class="box" d="M218 58h48v26h-48ZM218 58l-12-9h22l10 9ZM266 58l12-9h-22l-10 9Z" />
+        <path class="fish-bone" d="M112 174h30M120 168v12M127 168v12M134 169v10M142 174l9-6v12Z" />
+        <circle class="fish-bone" cx="107" cy="174" r="4" />
+    }
+    else
+    {
+        <g class="missing-place">
+            <rect x="219" y="50" width="48" height="33" rx="4" />
+            <text x="243" y="74">?</text>
+        </g>
+        <g class="hidden-cat">
+            <ellipse cx="222" cy="130" rx="9" ry="10" />
+            <ellipse cx="246" cy="130" rx="9" ry="10" />
+            <circle class="cat-dark" cx="224" cy="131" r="5" />
+            <circle class="cat-dark" cx="248" cy="131" r="5" />
+        </g>
+    }
+
+    <g class="lamp">
+        <path class="lamp-light" d="m104 40-46 144h92Z" />
+        <path class="lamp-line" d="M104 0v26" />
+        <path class="lamp-shade" d="M94 26h20l10 16H84Z" />
+    </g>
+</svg>
+
+@code {
+    [Parameter]
+    public bool IsSolved { get; set; }
+}

@@ -1,0 +1,56 @@
+@inject IJSRuntime Js
+
+<section class="card word-section">
+    <h2>Customs words</h2>
+    <p class="hint">Do you know them? Turn a card to see the meaning.</p>
+    <div class="word-cards" @ref="_cards">
+        @foreach (var word in Words)
+        {
+            var isOpen = _open.Contains(word);
+
+            <button class="word-card @(isOpen ? "open" : "")" type="button" aria-expanded="@(isOpen ? "true" : "false")" @onclick="() => Turn(word)">
+                <span class="word-front">
+                    <span class="word-icon" aria-hidden="true">@word.Icon</span>
+                    <strong>@word.Title</strong>
+                </span>
+                <span class="word-back" aria-hidden="@(isOpen ? "false" : "true")">
+                    <strong>@word.Title</strong>
+                    <span>@word.Text</span>
+                </span>
+            </button>
+        }
+    </div>
+</section>
+
+@code {
+    private record Word(string Icon, string Title, string Text);
+
+    private static readonly Word[] Words =
+    [
+        new("🔢", "HS code", "A product number used around the world. The first six digits are the same in the countries that use the system, and each country can add more."),
+        new("💰", "Customs value", "The value used to calculate the duty. In many countries it includes shipping and insurance."),
+        new("🌍", "Duty", "A charge on goods from another country. The rate depends on the product and where it was made."),
+        new("🧾", "Import tax or VAT", "A tax similar to the one you pay in a shop. It is normally charged on the customs value plus the duty."),
+        new("✅", "Clearance", "The moment customs agrees that the parcel can enter the country.")
+    ];
+
+    private readonly HashSet<Word> _open = [];
+    private ElementReference _cards;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/cards.js");
+            await module.InvokeVoidAsync("peek", _cards);
+        }
+    }
+
+    private void Turn(Word word)
+    {
+        if (!_open.Remove(word))
+        {
+            _open.Add(word);
+        }
+    }
+}

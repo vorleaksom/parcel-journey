@@ -1,0 +1,49 @@
+<svg class="case-scene @(IsSolved ? "solved" : "")" viewBox="0 0 360 200" aria-hidden="true">
+    <rect class="night" width="360" height="200" />
+    <circle class="moon" cx="318" cy="34" r="16" />
+    <path class="stars" d="M24 26h.1M70 48h.1M112 18h.1M160 40h.1M212 16h.1M262 44h.1M286 20h.1M344 66h.1M40 62h.1" />
+    <path class="night-house" d="M20 104h84v80H20ZM138 84h92v100h-92ZM264 104h84v80h-84Z" />
+    <path class="night-roof" d="m10 106 52-38 52 38ZM126 86l58-42 58 42ZM254 106l52-38 52 38Z" />
+    <path class="night-door" d="M54 150h20v34H54ZM150 146h22v38h-22ZM298 150h20v34h-20Z" />
+
+    <rect class="night-window first" x="30" y="116" width="18" height="18" rx="2" />
+    <rect class="night-window third" x="78" y="116" width="18" height="18" rx="2" />
+    <rect class="night-window second" x="274" y="116" width="18" height="18" rx="2" />
+    <rect class="night-window fourth" x="322" y="116" width="18" height="18" rx="2" />
+    <rect class="night-window music" x="182" y="100" width="38" height="38" rx="3" />
+    <text class="house-number" x="64" y="142">1</text>
+    <text class="house-number" x="161" y="138">7</text>
+    <text class="house-number" x="308" y="142">5</text>
+    <rect class="night-ground" y="184" width="360" height="16" />
+
+    @if (IsSolved)
+    {
+        <g class="scene-cat miso">
+            <g transform="translate(180.500 104.500) scale(0.1025)">
+                <CatHead Mood="CatMood.Relieved" />
+            </g>
+        </g>
+        <path class="slippers" d="M182 180q0-9 9-9h7q8 1 8 9ZM209 180q0-9 9-9h7q8 1 8 9Z" />
+        <g class="sleep">
+            <text x="222" y="102">z</text>
+            <text x="232" y="88">z</text>
+            <text x="244" y="70">z</text>
+        </g>
+        <g transform="translate(76 166)"><path class="trumpet" d="M0 6h26l12-8v20l-12-8H0ZM8 10v5h12v-5" /></g>
+    }
+    else
+    {
+        <g transform="translate(184 112)"><path class="trumpet" d="M0 6h20l12-8v20l-12-8H0ZM6 10v5h10v-5" /></g>
+        <g class="music-notes">
+            <path d="M226 104V84l14-4v20" /><circle cx="222" cy="105" r="5" /><circle cx="236" cy="101" r="5" />
+        </g>
+        <g class="music-notes late">
+            <path d="M232 104V86l8 5" /><circle cx="228" cy="105" r="5" />
+        </g>
+    }
+</svg>
+
+@code {
+    [Parameter]
+    public bool IsSolved { get; set; }
+}

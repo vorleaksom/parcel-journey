@@ -10,7 +10,14 @@ public class DetectiveCase
 
     public required IReadOnlyList<CaseTable> Tables { get; init; }
 
+    public required IReadOnlyList<string> SqlWords { get; init; }
+
+    // What the player learns here
+    public required IReadOnlyList<string> Skills { get; init; }
+
     public required IReadOnlyList<CaseStep> Steps { get; init; }
+
+    public required string FinalQuestion { get; init; }
 
     public required IReadOnlyList<Suspect> Suspects { get; init; }
 

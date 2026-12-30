@@ -1,0 +1,31 @@
+<div class="join" role="img" aria-label="@Label">
+    <div class="join-row join-left" @key="(_round, Example.Left)">
+        <strong>@Example.Left.Table</strong>
+        <span>@Example.Left.Column<b>@Example.Left.ColumnValue</b></span>
+        <span class="key">@Example.Left.Key<b>@Example.Value</b></span>
+    </div>
+    <div class="join-row join-right" @key="(_round, Example.Right)">
+        <strong>@Example.Right.Table</strong>
+        <span class="key">@Example.Right.Key<b>@Example.Value</b></span>
+        <span>@Example.Right.Column<b>@Example.Right.ColumnValue</b></span>
+    </div>
+</div>
+<p class="join-text">Same number, so the two rows become one. <button type="button" @onclick="ShowAgain">Show me again</button></p>
+
+@code {
+    private int _round;
+
+    [Parameter, EditorRequired]
+    public required JoinExample Example { get; set; }
+
+    private string Label
+    {
+        get { return $"A row from {Example.Left.Table} and a row from {Example.Right.Table} join, because both have the number {Example.Value}."; }
+    }
+
+    // A new key draws the cards again, so the animation starts from the beginning
+    private void ShowAgain()
+    {
+        _round++;
+    }
+}

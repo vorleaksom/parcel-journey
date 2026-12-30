@@ -42,11 +42,16 @@ public class Investigation
             return new StepFeedback(false, "No rows. Check the spelling, the capital letters and the quotes.");
         }
 
-        var hasClue = result.Rows.Any(row => row.Contains(CurrentStep.Clue));
+        var foundClues = CurrentStep.Clues.Count(clue => result.Rows.Any(row => row.Contains(clue)));
 
-        if (!hasClue)
+        if (foundClues == 0)
         {
             return new StepFeedback(false, "Interesting, but the clue is not here. Read the question again.");
+        }
+
+        if (foundClues < CurrentStep.Clues.Count)
+        {
+            return new StepFeedback(false, "Good start, but something is still missing. Read the question again.");
         }
 
         if (result.Rows.Length > CurrentStep.MaxRows)

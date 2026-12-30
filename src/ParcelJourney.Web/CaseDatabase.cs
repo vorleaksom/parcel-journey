@@ -42,4 +42,9 @@ public class CaseDatabase
     {
         await _module!.InvokeVoidAsync("insert", input, word);
     }
+
+    public async Task ShowAsync(string selector)
+    {
+        await _module!.InvokeVoidAsync("show", selector);
+    }
 }

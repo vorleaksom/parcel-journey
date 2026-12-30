@@ -16,11 +16,14 @@ Ever wondered why your parcel is late? This small game explains it: help the cat
 
 ## Solve a case
 
-Parcel 42 is missing. Help Detective Cat find it with real SQL queries: look into the parcel, follow its scans and name the thief. The case teaches `SELECT`, `WHERE` and `AND`, with hints for beginners.
+Help Detective Cat with real SQL queries. There are hints for beginners.
+
+- **The missing parcel:** parcel 42 never arrived. Look into it, follow its scans and name the thief. This case teaches `SELECT`, `WHERE` and `AND`.
+- **The wrong house:** Miso ordered slippers and got a trumpet. Bring three tables together and find the courier who mixed up the houses. This case teaches `JOIN`.
 
 ## Learn customs
 
-A short introduction to customs, told as the trip of one parcel, with a small quiz. It also has a document checklist with three shipments, and explains who pays the import tax with DAP and DDP.
+A short introduction to customs, told as the trip of one parcel in five pictures. Turn the cards to learn the customs words, switch between DAP and DDP to see who pays the import tax, prepare the documents for three shipments and take a small quiz.
 
 ## Customs tools
 
@@ -29,7 +32,7 @@ A short introduction to customs, told as the trip of one parcel, with a small qu
 
 The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
 
-The game uses made-up data. There is no server: the C# code runs in the browser, and so does the small SQLite database for the case. Your badges are saved only in your own browser.
+The game uses made-up data. There is no server: the C# code runs in the browser, and so does the small SQLite database for the cases. Your badges are saved only in your own browser.
 
 The game has a light and a dark theme. It follows your computer until you choose one with the button in the menu.
 

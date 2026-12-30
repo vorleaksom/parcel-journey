@@ -1,0 +1,30 @@
+<svg class="scene tax-picture @(IsBuyerPaying ? "buyer" : "")" viewBox="0 0 480 230" aria-hidden="true">
+    <rect class="sky" width="480" height="230" />
+    <rect class="ground" y="200" width="480" height="30" />
+    <rect class="building" x="26" y="62" width="150" height="138" />
+    <path class="roof" d="M20 62h162" />
+    <path class="building" d="M314 200v-92l70-52 70 52v92Z" />
+    <path class="roof" d="m304 114 80-60 80 60" />
+    <rect class="sign" x="48" y="12" width="106" height="32" rx="8" />
+    <text class="sign-text" x="101" y="34">SELLER</text>
+    <rect class="sign" x="331" y="12" width="106" height="32" rx="8" />
+    <text class="sign-text" x="384" y="34">BUYER</text>
+    <g class="mango" transform="translate(25 66) scale(0.38)">
+        <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+        <CatHead Mood="@(IsBuyerPaying ? CatMood.Happy : CatMood.Waiting)" />
+    </g>
+    <g transform="translate(308 66) scale(0.38)">
+        <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+        <CatHead Mood="@(IsBuyerPaying ? CatMood.Oops : CatMood.Happy)" />
+    </g>
+    <g class="bill">
+        <path class="paper" d="M0 120h52v72l-8.700-7-8.700 7-8.600-7-8.700 7-8.700-7-8.600 7Z" />
+        <text class="paper-text" x="26" y="144">TAX</text>
+        <path class="total-line" d="M10 156h32M10 168h22" />
+    </g>
+</svg>
+
+@code {
+    [Parameter]
+    public bool IsBuyerPaying { get; set; }
+}
