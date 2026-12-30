@@ -21,7 +21,7 @@ public static class DocumentCatalog
 
     public static readonly ShippingDocument Declaration = new(
         "Customs declaration",
-        "Tells customs what enters the country, so duty and tax can be calculated.",
+        "Tells customs what enters or leaves the country, so duty and tax can be calculated.",
         "The value is lower than the price on the invoice.");
 
     public static readonly ShippingDocument Permit = new(
@@ -60,13 +60,13 @@ public static class DocumentCatalog
             ]),
         new DocumentScenario(
             "Coffee for a café",
-            "A café company in Tokyo buys 300 kg of roasted coffee from Cambodia by air. It will sell the coffee, and it asks for the lower duty rate of a trade agreement.",
+            "A café company in Tokyo buys 300 kg of roasted coffee from Cambodia by air. It will sell the coffee, and it asks for the lower duty rate for goods from Cambodia.",
             [
                 new DocumentAnswer(Invoice, Needed, "It shows the type of coffee, the quantity and the price."),
                 new DocumentAnswer(PackingList, Needed, "It shows how many bags there are and how much each one weighs."),
                 new DocumentAnswer(AirWaybill, Needed, "The coffee travels by air."),
                 new DocumentAnswer(Declaration, Needed, "The company must declare the coffee before customs can release it."),
-                new DocumentAnswer(Permit, Needed, "In Japan, the importer must send a notice to the food safety authority before selling imported food."),
+                new DocumentAnswer(Permit, Needed, "In Japan, the importer must send a notice to the food safety authority before customs releases food that will be sold."),
                 new DocumentAnswer(OriginCertificate, Needed, "The lower duty rate needs proof that the coffee comes from Cambodia.")
             ])
     ];

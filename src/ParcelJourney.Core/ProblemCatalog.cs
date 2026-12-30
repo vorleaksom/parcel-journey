@@ -186,7 +186,7 @@ public static class ProblemCatalog
         Step = JourneyStep.Customs,
         Title = "A surprise tax bill",
         Description = "The customer did not know about the import tax, and the parcel has to wait. What should the cat do?",
-        RealLife = "The price in an online shop does not always include duty and import tax. Many countries do not charge them on low-value parcels, so check the limit and who pays before you order.",
+        RealLife = "The price in an online shop does not always include duty and import tax. Some countries do not charge them on low-value parcels, but these limits are changing. Check the limit and who pays before you order.",
         Choices =
         [
             new ProblemChoice
