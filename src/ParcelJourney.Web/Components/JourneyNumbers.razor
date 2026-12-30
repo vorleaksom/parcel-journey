@@ -1,0 +1,19 @@
+<dl class="numbers">
+    <div>
+        <dt>Day</dt>
+        <dd>@Journey.DaysSpent <small>of @Journey.Parcel.Service.PromisedDays</small></dd>
+    </div>
+    <div>
+        <dt>Extra cost</dt>
+        <dd>$@Journey.ExtraCost</dd>
+    </div>
+    <div>
+        <dt>Happiness</dt>
+        <dd>@Journey.Happiness%</dd>
+    </div>
+</dl>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Journey Journey { get; set; }
+}

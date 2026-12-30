@@ -1,0 +1,49 @@
+<section class="card result-card" role="status">
+    <p class="stars" role="img" aria-label="@Journey.Stars of 3 stars">
+        @for (var star = 1; star <= 3; star++)
+        {
+            <span class="@(star <= Journey.Stars ? "star full" : "star")" aria-hidden="true">★</span>
+        }
+    </p>
+    <h2>@Title</h2>
+    <p>@Summary</p>
+    <button class="button button-main" type="button" @onclick="OnRestart">Send another parcel</button>
+    <p class="hint"><a href="learn">Learn more about customs</a></p>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Journey Journey { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnRestart { get; set; }
+
+    private string Title
+    {
+        get
+        {
+            return Journey.Stars switch
+            {
+                3 => "Purr-fect delivery!",
+                2 => "Not bad, human.",
+                _ => "The cat needs a nap after this one."
+            };
+        }
+    }
+
+    private string Summary
+    {
+        get
+        {
+            var delay = Journey.DelayDays switch
+            {
+                0 => "on time",
+                1 => "1 day late",
+                _ => $"{Journey.DelayDays} days late"
+            };
+            var cost = Journey.ExtraCost == 0 ? "no extra cost" : $"${Journey.ExtraCost} extra cost";
+
+            return $"The parcel arrived {delay}, with {cost}. The customer is {Journey.Happiness}% happy.";
+        }
+    }
+}

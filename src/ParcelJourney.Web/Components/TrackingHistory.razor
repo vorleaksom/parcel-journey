@@ -1,0 +1,20 @@
+<section class="card history">
+    <h2>Tracking</h2>
+    <ol aria-live="polite">
+        @* The newest event comes first *@
+        @for (var index = Events.Count - 1; index >= 0; index--)
+        {
+            var item = Events[index];
+
+            <li @key="index" class="@item.Type.ToString().ToLowerInvariant()">
+                <span class="day">Day @item.Day</span>
+                <span>@item.Text</span>
+            </li>
+        }
+    </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<JourneyEvent> Events { get; set; }
+}

@@ -1,0 +1,95 @@
+<section class="card quiz">
+    <h2>Officer Cat's quiz</h2>
+
+    @if (_quiz.IsFinished)
+    {
+        <div class="officer-row">
+            <OfficerCat Mood="@(HasGoodScore ? CatMood.Happy : CatMood.Waiting)" />
+            <div class="check @(HasGoodScore ? "good" : "almost")" role="status">
+                <strong>@_quiz.Score of @_quiz.Total correct</strong>
+                <p>@(HasGoodScore ? "You are ready to work at customs with me!" : "Good try! Read the steps again, and I will wait here.")</p>
+            </div>
+        </div>
+        <div class="quiz-buttons">
+            <a class="button button-main" href="">Deliver a parcel with the cat</a>
+            <button class="button button-light" type="button" @onclick="Restart">Try the quiz again</button>
+        </div>
+    }
+    else
+    {
+        <p class="quiz-number">Question @_quiz.Number of @_quiz.Total</p>
+        <p class="quiz-question">@_quiz.CurrentQuestion.Text</p>
+        <div class="choices">
+            @foreach (var answer in _quiz.CurrentQuestion.Answers)
+            {
+                <button class="button button-light @GetAnswerClass(answer)" type="button" disabled="@(_quiz.GivenAnswer != null)" @onclick="() => _quiz.Answer(answer)">@answer</button>
+            }
+        </div>
+        <div class="officer-row">
+            <OfficerCat Mood="Mood" />
+            <div role="status">
+                @if (_quiz.GivenAnswer == null)
+                {
+                    <p class="check">Take your time. I have a whole box of snacks.</p>
+                }
+                else
+                {
+                    <div class="check @(_quiz.IsCorrect ? "good" : "vague")">
+                        <strong>@(_quiz.IsCorrect ? "Correct!" : "Not this one")</strong>
+                        <p>@_quiz.CurrentQuestion.Explanation</p>
+                    </div>
+                }
+            </div>
+        </div>
+        @if (_quiz.GivenAnswer != null)
+        {
+            <div class="quiz-buttons">
+                <button class="button button-main" type="button" @onclick="_quiz.MoveNext">@(_quiz.Number == _quiz.Total ? "See my result" : "Next question")</button>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    private const int GoodScore = 4;
+
+    private Quiz _quiz = new(QuizCatalog.All);
+
+    private bool HasGoodScore
+    {
+        get { return _quiz.Score >= GoodScore; }
+    }
+
+    private CatMood Mood
+    {
+        get
+        {
+            if (_quiz.GivenAnswer == null)
+            {
+                return CatMood.Waiting;
+            }
+
+            return _quiz.IsCorrect ? CatMood.Happy : CatMood.Worried;
+        }
+    }
+
+    private string GetAnswerClass(string answer)
+    {
+        if (_quiz.GivenAnswer == null)
+        {
+            return "";
+        }
+
+        if (answer == _quiz.CurrentQuestion.CorrectAnswer)
+        {
+            return "right-answer";
+        }
+
+        return answer == _quiz.GivenAnswer ? "wrong-answer" : "";
+    }
+
+    private void Restart()
+    {
+        _quiz = new Quiz(QuizCatalog.All);
+    }
+}

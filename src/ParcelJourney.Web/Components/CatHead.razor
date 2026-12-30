@@ -1,0 +1,53 @@
+<g class="cat-head">
+    <path class="cat-body" d="M104 128 98 50c-1-12 11-17 20-9l50 42ZM296 128l6-78c1-12-11-17-20-9l-50 42Z" />
+    <path class="cat-pink" d="m116 104-4-38 28 24ZM284 104l4-38-28 24Z" />
+    <ellipse class="cat-body" cx="200" cy="150" rx="108" ry="88" />
+    <ellipse class="cat-pink" cx="124" cy="182" rx="15" ry="9" />
+    <ellipse class="cat-pink" cx="276" cy="182" rx="15" ry="9" />
+    <path class="cat-dark" d="M192 176h16l-8 9Z" />
+    @if (HasGlasses)
+    {
+        <path class="cat-line" d="M100 126 134 132M300 126 266 132M190 134h20" />
+        <path class="cat-dark" d="M130 118h62v18q0 22-24 22h-14q-24 0-24-22ZM208 118h62v18q0 22-24 22h-14q-24 0-24-22Z" />
+        <path class="glasses-shine" d="m144 146 16-18M222 146l16-18" />
+        <path class="cat-line" d="M180 192q22 16 44-4" />
+    }
+    else if (IsHappy)
+    {
+        <path class="cat-line" d="M138 154q20-28 40 0M222 154q20-28 40 0" />
+        <path class="cat-line" d="M176 192q12 14 24 0q12 14 24 0" />
+    }
+    else
+    {
+        <g class="eyes">
+            <ellipse class="white" cx="158" cy="146" rx="23" ry="26" />
+            <ellipse class="white" cx="242" cy="146" rx="23" ry="26" />
+            <g class="pupils">
+                <circle class="cat-dark" cx="158" cy="148" r="14" />
+                <circle class="cat-dark" cx="242" cy="148" r="14" />
+                <circle class="white" cx="163" cy="142" r="5" />
+                <circle class="white" cx="247" cy="142" r="5" />
+            </g>
+        </g>
+        @if (IsWorried)
+        {
+            <path class="cat-line" d="M136 114l36-10M264 114l-36-10" />
+            <ellipse class="cat-dark" cx="200" cy="204" rx="9" ry="11" />
+        }
+        else
+        {
+            <path class="cat-line" d="M178 192q11 12 22 0q11 12 22 0" />
+        }
+    }
+</g>
+
+@code {
+    [Parameter]
+    public bool IsHappy { get; set; }
+
+    [Parameter]
+    public bool IsWorried { get; set; }
+
+    [Parameter]
+    public bool HasGlasses { get; set; }
+}

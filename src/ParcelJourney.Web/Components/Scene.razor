@@ -1,0 +1,121 @@
+<svg class="scene @(HasProblem ? "stopped" : "")" viewBox="0 0 480 230" aria-hidden="true">
+    <rect class="sky" width="480" height="230" />
+    @switch (Journey.CurrentStep)
+    {
+        case JourneyStep.PickedUp:
+            <g class="slide">
+                <path class="hill" d="M0 200q60-90 140 0q70-60 130 0q80-100 210 0ZM480 200q60-90 140 0q70-60 130 0q80-100 210 0Z" />
+            </g>
+            <rect class="road" y="196" width="480" height="34" />
+            <path class="road-line slide" d="M0 213h960" />
+            <g class="bounce">
+                <g transform="translate(98 34) scale(0.45)"><CatHead IsHappy="IsHappy" IsWorried="IsWorried" /></g>
+                <rect class="box" x="236" y="86" width="50" height="44" rx="4" />
+                <path class="tape" d="M261 86v44" />
+                <path class="vehicle" d="M124 124h172V92q0-8 8-8h32q8 0 12 7l18 33q4 6 4 12v44H124Z" />
+                <path class="window" d="M308 96h26l15 28h-41Z" />
+                <circle class="wheel" cx="172" cy="184" r="19" /><circle class="wheel" cx="322" cy="184" r="19" />
+                <circle class="hub" cx="172" cy="184" r="8" /><circle class="hub" cx="322" cy="184" r="8" />
+            </g>
+            break;
+
+        case JourneyStep.Flight:
+            <g class="slide">
+                <path class="cloud" d="M40 70a20 20 0 0 1 38-8 16 16 0 0 1 26 18H46a10 10 0 0 1-6-10ZM340 60a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM210 200a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM520 70a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM820 60a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10ZM690 200a20 20 0 0 1 38-8 16 16 0 0 1 26 18h-58a10 10 0 0 1-6-10Z" />
+            </g>
+            <g class="fly">
+                <g transform="translate(152 12) scale(0.45)"><CatHead IsHappy="IsHappy" IsWorried="IsWorried" /></g>
+                <path class="vehicle" d="M92 66q-6-8 4-8h22q6 0 10 5l32 41h160q56 0 68 28 4 10-8 14-22 8-60 8H176q-40 0-56-30Z" />
+                <path class="wing" d="M206 132h70l-44 52q-4 5-10 5h-20q-7 0-5-7Z" />
+                <path class="window" d="M326 114h22q20 2 28 14h-50Z" />
+            </g>
+            @if (HasProblem)
+            {
+                <path class="rain" d="M60 20l-10 26M130 40l-10 26M330 24l-10 26M410 50l-10 26M90 120l-10 26M420 150l-10 26M290 180l-10 26M150 190l-10 26" />
+                <path class="lightning" d="M424 12 396 56h20l-14 38 40-52h-22l16-30Z" />
+            }
+            break;
+
+        default:
+            @if (Journey.CurrentStep == JourneyStep.OrderPlaced)
+            {
+                <path class="furniture" d="M30 74h110v8H30ZM30 134h110v8H30ZM340 74h110v8H340ZM340 134h110v8H340Z" />
+                <path class="box" d="M42 46h30v28H42ZM88 38h38v36H88ZM52 108h42v26H52ZM352 44h40v30h-40ZM404 104h32v30h-32ZM356 112h32v22h-32Z" />
+            }
+            else if (Journey.CurrentStep == JourneyStep.ExportHub)
+            {
+                <path class="building" d="M20 204V70l110-44 110-0 110 0 110 44v134Z" />
+                <path class="door" d="M52 204v-92h84v92ZM344 204v-92h84v92Z" />
+                <path class="box" d="M66 172h34v32H66ZM102 180h26v24h-26ZM358 164h44v40h-44Z" />
+            }
+            else if (Journey.CurrentStep == JourneyStep.Customs)
+            {
+                <path class="building" d="M20 204V44h440v160Z" />
+                <rect class="sign" x="166" y="10" width="148" height="34" rx="8" />
+                @SignText
+                <path class="barrier" d="M36 150h84M360 150h84" />
+                <path class="furniture" d="M36 142h8v62h-8ZM436 142h8v62h-8Z" />
+            }
+            else
+            {
+                <path class="building" d="M26 204v-86l54-46 54 46v86ZM346 204v-86l54-46 54 46v86Z" />
+                <path class="roof" d="M16 124 80 66l64 58M336 124l64-58 64 58" />
+                <path class="door" d="M66 204v-46h28v46ZM386 204v-46h28v46Z" />
+            }
+            <rect class="ground" y="200" width="480" height="30" />
+            <g class="@(IsDelivered ? "jump" : "breathe")">
+                <g transform="translate(140 26) scale(0.5)">
+                    <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                    <CatHead IsHappy="IsHappy" IsWorried="IsWorried" />
+                    @if (!IsDelivered)
+                    {
+                        <rect class="box" x="132" y="246" width="136" height="104" rx="8" />
+                        <path class="tape" d="M200 246v104" />
+                        <ellipse class="cat-paw" cx="132" cy="300" rx="20" ry="15" />
+                        <ellipse class="cat-paw" cx="268" cy="300" rx="20" ry="15" />
+                    }
+                    else
+                    {
+                        <ellipse class="cat-paw" cx="92" cy="222" rx="20" ry="17" />
+                        <ellipse class="cat-paw" cx="308" cy="222" rx="20" ry="17" />
+                    }
+                </g>
+            </g>
+            @if (IsDelivered)
+            {
+                <path class="heart" d="M150 60c-8-12-24-2-16 10l16 16 16-16c8-12-8-22-16-10ZM330 44c-8-12-24-2-16 10l16 16 16-16c8-12-8-22-16-10Z" />
+            }
+            break;
+    }
+</svg>
+
+@code {
+    // Razor keeps the text tag for itself, so the SVG text is added as markup
+    private static readonly MarkupString SignText = new("<text class=\"sign-text\" x=\"240\" y=\"33\">CUSTOMS</text>");
+
+    private const int HappyFrom = 70;
+    private const int WorriedBelow = 40;
+
+    [Parameter, EditorRequired]
+    public required Journey Journey { get; set; }
+
+    private bool HasProblem
+    {
+        get { return Journey.Status == JourneyStatus.NeedsAction; }
+    }
+
+    private bool IsDelivered
+    {
+        get { return Journey.Status == JourneyStatus.Delivered; }
+    }
+
+    private bool IsWorried
+    {
+        get { return HasProblem || Journey.Happiness < WorriedBelow; }
+    }
+
+    private bool IsHappy
+    {
+        get { return !IsWorried && (IsDelivered || Journey.Happiness >= HappyFrom); }
+    }
+}

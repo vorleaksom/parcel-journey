@@ -1,0 +1,90 @@
+@using System.Globalization
+
+<section class="card">
+    <h2>How much duty and tax?</h2>
+    <div class="fields">
+        <label class="field">
+            Value of the goods
+            <input type="text" inputmode="decimal" maxlength="12" @bind="_goodsValue" @bind:event="oninput" />
+        </label>
+        <label class="field">
+            Shipping cost
+            <input type="text" inputmode="decimal" maxlength="12" @bind="_shippingCost" @bind:event="oninput" />
+        </label>
+        <label class="field">
+            Duty rate (%)
+            <input type="text" inputmode="decimal" maxlength="12" @bind="_dutyRate" @bind:event="oninput" />
+        </label>
+        <label class="field">
+            Import tax or VAT (%)
+            <input type="text" inputmode="decimal" maxlength="12" @bind="_taxRate" @bind:event="oninput" />
+        </label>
+    </div>
+    <label class="checkbox">
+        <input type="checkbox" @bind="_includeShipping" />
+        Shipping is part of the customs value (true in most countries)
+    </label>
+
+    @if (CreateRequest() is not { } request)
+    {
+        <p class="check vague" role="status">Please use only numbers, with a point for decimals. For example: 12.50</p>
+    }
+    else
+    {
+        var result = ImportCostCalculator.Calculate(request);
+
+        <dl class="cost">
+            <div><dt>Customs value<small>@(_includeShipping ? "goods + shipping" : "goods only")</small></dt><dd>@Format(result.CustomsValue)</dd></div>
+            <div><dt>Duty<small>customs value × @request.DutyRate%</small></dt><dd>@Format(result.Duty)</dd></div>
+            <div><dt>Import tax<small>(customs value + duty) × @request.TaxRate%</small></dt><dd>@Format(result.Tax)</dd></div>
+            <div class="total"><dt>Duty and tax to pay</dt><dd>@Format(result.TotalToPay)</dd></div>
+        </dl>
+    }
+
+    <p class="hint">Use one currency for all amounts, and look up the rates on the customs website of the destination country. Some countries charge nothing on small parcels, and couriers may add their own fee.</p>
+</section>
+
+@code {
+    // Kept as text, because a number field changes ".5" to "5" while typing
+    private string _goodsValue = "100";
+    private string _shippingCost = "15";
+    private string _dutyRate = "4";
+    private string _taxRate = "20";
+    private bool _includeShipping = true;
+
+    private ImportCostRequest? CreateRequest()
+    {
+        var isValid = TryRead(_goodsValue, out var goodsValue)
+            & TryRead(_shippingCost, out var shippingCost)
+            & TryRead(_dutyRate, out var dutyRate)
+            & TryRead(_taxRate, out var taxRate);
+
+        if (!isValid)
+        {
+            return null;
+        }
+
+        return new ImportCostRequest
+        {
+            GoodsValue = goodsValue,
+            ShippingCost = shippingCost,
+            DutyRate = dutyRate,
+            TaxRate = taxRate,
+            IncludeShipping = _includeShipping
+        };
+    }
+
+    // An empty field counts as zero; a minus sign or a comma is not accepted
+    private static bool TryRead(string text, out decimal number)
+    {
+        number = 0;
+
+        return string.IsNullOrWhiteSpace(text)
+            || decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number);
+    }
+
+    private static string Format(decimal amount)
+    {
+        return amount.ToString("N2", CultureInfo.InvariantCulture);
+    }
+}

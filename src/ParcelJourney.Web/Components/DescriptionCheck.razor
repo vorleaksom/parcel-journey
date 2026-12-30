@@ -1,0 +1,76 @@
+<section class="card">
+    <h2>Is my description clear?</h2>
+    <label class="field">
+        What is in your parcel?
+        <input type="text" maxlength="120" placeholder="For example: gift" @bind="_description" @bind:event="oninput" />
+    </label>
+
+    <div class="examples">
+        <span>Try:</span>
+        @foreach (var example in Examples)
+        {
+            <button type="button" @onclick="() => _description = example">@example</button>
+        }
+    </div>
+
+    <div class="officer-row">
+        <OfficerCat Mood="Mood" />
+        <div role="status">
+            @if (Result is { } result)
+            {
+                <div class="check @GetClass(result.Level)">
+                    <strong>@GetTitle(result.Level)</strong>
+                    <p>@result.Advice</p>
+                </div>
+            }
+            else
+            {
+                <p class="check">Officer Cat here! Type what is inside, and I will check it.</p>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private static readonly string[] Examples = ["Gift", "Cat toy", "Wool cat toy"];
+
+    private string _description = "";
+
+    private DescriptionResult? Result
+    {
+        get { return string.IsNullOrWhiteSpace(_description) ? null : DescriptionChecker.Check(_description); }
+    }
+
+    private CatMood Mood
+    {
+        get
+        {
+            return Result?.Level switch
+            {
+                DescriptionLevel.Good => CatMood.Happy,
+                DescriptionLevel.TooVague => CatMood.Worried,
+                _ => CatMood.Waiting
+            };
+        }
+    }
+
+    private static string GetTitle(DescriptionLevel level)
+    {
+        return level switch
+        {
+            DescriptionLevel.Good => "Ready to go",
+            DescriptionLevel.AlmostThere => "Almost there",
+            _ => "Too vague"
+        };
+    }
+
+    private static string GetClass(DescriptionLevel level)
+    {
+        return level switch
+        {
+            DescriptionLevel.Good => "good",
+            DescriptionLevel.AlmostThere => "almost",
+            _ => "vague"
+        };
+    }
+}

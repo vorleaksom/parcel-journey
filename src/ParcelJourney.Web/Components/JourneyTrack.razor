@@ -1,0 +1,44 @@
+<ol class="track" style="--progress: @ProgressPercent%">
+    @foreach (var step in Steps)
+    {
+        <li class="@GetStepClass(step)" aria-current="@(step == Journey.CurrentStep ? "step" : null)">@GetLabel(step)</li>
+    }
+</ol>
+
+@code {
+    private static readonly JourneyStep[] Steps = Enum.GetValues<JourneyStep>();
+
+    [Parameter, EditorRequired]
+    public required Journey Journey { get; set; }
+
+    private int ProgressPercent
+    {
+        get { return (int)Journey.CurrentStep * 100 / (Steps.Length - 1); }
+    }
+
+    private string GetStepClass(JourneyStep step)
+    {
+        if (step == Journey.CurrentStep)
+        {
+            return Journey.Status switch
+            {
+                JourneyStatus.NeedsAction => "current problem",
+                JourneyStatus.Delivered => "current done",
+                _ => "current"
+            };
+        }
+
+        return step < Journey.CurrentStep ? "done" : "";
+    }
+
+    private static string GetLabel(JourneyStep step)
+    {
+        return step switch
+        {
+            JourneyStep.OrderPlaced => "Order",
+            JourneyStep.PickedUp => "Pick-up",
+            JourneyStep.ExportHub => "Export hub",
+            _ => step.ToString()
+        };
+    }
+}

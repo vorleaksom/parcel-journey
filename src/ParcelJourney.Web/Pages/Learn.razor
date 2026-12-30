@@ -1,0 +1,92 @@
+@page "/learn"
+
+<div class="learn-intro">
+    <section class="intro">
+        <h1>Learn customs with the cat</h1>
+        <p>Every parcel that goes to another country meets customs. See what happens there, then help the cat deliver one.</p>
+        <a class="button button-main" href="">Deliver a parcel</a>
+    </section>
+    <div class="card start-scene">
+        <Scene Journey="Truck" />
+    </div>
+</div>
+
+<section class="card">
+    <h2>What happens to the parcel?</h2>
+    <ol class="lessons">
+        @foreach (var lesson in Lessons)
+        {
+            <li>
+                <h3>@lesson.Title</h3>
+                <p>@lesson.Text</p>
+            </li>
+        }
+    </ol>
+</section>
+
+<div class="learn-row">
+    <section class="card">
+        <h2>Customs words</h2>
+        <dl class="words">
+            @foreach (var word in Words)
+            {
+                <div>
+                    <dt>@word.Title</dt>
+                    <dd>@word.Text</dd>
+                </div>
+            }
+        </dl>
+    </section>
+
+    <CustomsQuiz />
+</div>
+
+<section class="card">
+    <h2>Before you send a parcel</h2>
+    <ul class="checklist">
+        <li>Describe the product clearly. <a href="tools">Check your description</a></li>
+        <li>Write the real price, and put the invoice with the parcel.</li>
+        <li>Check that the destination country allows the product. Food, medicine and batteries often have special rules.</li>
+        <li>Write the full address, with a phone number.</li>
+        <li>Find out who pays the duty and tax. <a href="tools">Estimate the cost</a></li>
+    </ul>
+    <p class="hint">
+        This page is a simple introduction, and the rules are different in each country. Official sources:
+        <a href="https://www.wcoomd.org/en/topics/nomenclature/overview/what-is-the-harmonized-system.aspx">HS codes (World Customs Organization)</a>,
+        <a href="https://taxation-customs.ec.europa.eu/customs/customs-security/import-control-system-2_en">parcels to the EU (European Commission)</a>,
+        <a href="https://www.gov.uk/guidance/how-to-value-goods-for-import-vat">import tax in the UK (GOV.UK)</a>.
+    </p>
+</section>
+
+@code {
+    private record Note(string Title, string Text);
+
+    private static readonly Journey Truck = CreateTruckJourney();
+
+    private static readonly Note[] Lessons =
+    [
+        new("The sender declares it", "The customs declaration says what is inside, what it is worth, who sends it and who receives it."),
+        new("Customs reads the data", "Customs checks the information, often before the parcel arrives. Missing or vague details can stop the parcel."),
+        new("Some parcels are checked", "An officer may ask for the invoice, scan the parcel or open it."),
+        new("Duty and tax are calculated", "The amount depends on the product, its value and the country where it was made."),
+        new("The parcel is released", "When everything is correct and paid, the courier can deliver it.")
+    ];
+
+    private static readonly Note[] Words =
+    [
+        new("HS code", "A product number used around the world. The first six digits are the same in the countries that use the system, and each country can add more."),
+        new("Customs value", "The value used to calculate the duty. In most countries it includes the shipping cost."),
+        new("Duty", "A charge on goods from another country. The rate depends on the product and where it was made."),
+        new("Import tax or VAT", "A tax similar to the one you pay in a shop. It is normally charged on the customs value plus the duty."),
+        new("Clearance", "The moment customs agrees that the parcel can enter the country.")
+    ];
+
+    // The second step shows the cat in its truck
+    private static Journey CreateTruckJourney()
+    {
+        var journey = new Journey(new Parcel("cat toy", DeliveryService.Standard), []);
+        journey.MoveNext();
+
+        return journey;
+    }
+}

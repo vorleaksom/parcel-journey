@@ -1,0 +1,97 @@
+@page "/"
+
+@if (_journey == null)
+{
+    <section class="intro">
+        <h1>Send a parcel with the cat</h1>
+        <p>Ever wondered why your parcel is late? Help the cat deliver one from @Journey.FromCity to @Journey.ToCity. Two things will go wrong, and you decide what to do.</p>
+    </section>
+
+    <ParcelForm OnSend="SendAsync" />
+}
+else
+{
+    <h1 class="route">@Journey.FromCity to @Journey.ToCity</h1>
+
+    <div class="journey">
+        <section class="card">
+            <JourneyTrack Journey="_journey" />
+            <Scene Journey="_journey" />
+            <JourneyNumbers Journey="_journey" />
+        </section>
+
+        <div class="journey-side">
+            @if (_lesson != null)
+            {
+                <LessonCard Lesson="_lesson" OnContinue="ContinueAsync" />
+            }
+            else if (_journey.ActiveProblem != null)
+            {
+                <ProblemCard Problem="_journey.ActiveProblem" OnChoose="Solve" />
+            }
+            else if (_journey.Status == JourneyStatus.Delivered)
+            {
+                <ResultCard Journey="_journey" OnRestart="Restart" />
+            }
+
+            <TrackingHistory Events="_journey.History" />
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan StepTime = TimeSpan.FromSeconds(2);
+
+    private Journey? _journey;
+    private Lesson? _lesson;
+
+    private async Task SendAsync(Parcel parcel)
+    {
+        var problems = ProblemCatalog.PickRandom(Random.Shared);
+        _journey = new Journey(parcel, problems);
+
+        await TravelAsync(_journey);
+    }
+
+    private void Solve(ProblemChoice choice)
+    {
+        if (_journey?.ActiveProblem == null)
+        {
+            return;
+        }
+
+        var problem = _journey.ActiveProblem;
+        var happinessBefore = _journey.Happiness;
+
+        _journey.Solve(choice);
+        _lesson = new Lesson(problem, choice, happinessBefore - _journey.Happiness);
+    }
+
+    private async Task ContinueAsync()
+    {
+        if (_journey == null || _lesson == null)
+        {
+            return;
+        }
+
+        _lesson = null;
+
+        await TravelAsync(_journey);
+    }
+
+    // The parcel moves by itself until there is a problem or it is delivered
+    private async Task TravelAsync(Journey journey)
+    {
+        while (journey.Status == JourneyStatus.InTransit)
+        {
+            StateHasChanged();
+            await Task.Delay(StepTime);
+            journey.MoveNext();
+        }
+    }
+
+    private void Restart()
+    {
+        _journey = null;
+    }
+}

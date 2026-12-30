@@ -1,0 +1,45 @@
+<div class="card start-scene">
+    <p class="bubble" @key="Comment">@Comment</p>
+    <svg class="scene juggle @(IsExpress ? "fast" : "") @(IsLeaving ? "leaving" : "")" viewBox="40 0 400 250" aria-hidden="true">
+        <rect class="sky" width="480" height="250" />
+        <path class="furniture" d="M20 94h100v8H20ZM20 160h100v8H20ZM360 94h100v8H360ZM360 160h100v8H360Z" />
+        <path class="box" d="M48 66h24v28H48ZM76 58h34v36H76ZM50 134h42v26H50ZM374 64h38v30h-38ZM408 130h26v30h-26ZM370 138h32v22h-32Z" />
+        @if (IsExpress)
+        {
+            <path class="speed" d="M20 40h70M130 24h50M330 30h80M8 190h60M400 206h64M300 14h40" />
+        }
+        <rect class="ground" y="222" width="480" height="28" />
+
+        <g class="runner">
+            <g class="hop">
+                <g transform="translate(140 48) scale(0.5)">
+                    <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                    <CatHead HasGlasses="IsExpress" />
+                    <ellipse class="cat-paw paw-left" cx="68" cy="236" rx="22" ry="18" />
+                    <ellipse class="cat-paw paw-right" cx="332" cy="236" rx="22" ry="18" />
+                </g>
+            </g>
+            <g class="toss-x">
+                <g class="toss-y">
+                    <g class="spin">
+                        <g class="item" @key="ItemName"><ItemPicture Name="@ItemName" /></g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </svg>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string ItemName { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Comment { get; set; }
+
+    [Parameter]
+    public bool IsExpress { get; set; }
+
+    [Parameter]
+    public bool IsLeaving { get; set; }
+}

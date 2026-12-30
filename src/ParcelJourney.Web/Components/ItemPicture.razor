@@ -1,0 +1,32 @@
+<g>
+    @switch (Name)
+    {
+        case "book":
+            <rect fill="#e07a5c" x="-20" y="-24" width="40" height="48" rx="4" />
+            <path fill="#ffffff" d="M-14 14h34v7h-34Z" />
+            <path class="item-line" d="M-8-12H12M-8-2H6" />
+            break;
+
+        case "headphones":
+            <path class="item-band" d="M-21 6v-6a21 21 0 0 1 42 0v6" />
+            <rect fill="#1f6b72" x="-28" y="0" width="14" height="24" rx="7" />
+            <rect fill="#1f6b72" x="14" y="0" width="14" height="24" rx="7" />
+            break;
+
+        case "coffee":
+            <path fill="#ffffff" stroke="#b9c5e2" stroke-width="2" d="M-18-14h36l-5 38h-26Z" />
+            <path fill="#8a5a3b" d="M-16.500 0h33l-2.200 15h-28.600Z" />
+            <rect fill="#8a5a3b" x="-21" y="-22" width="42" height="9" rx="4" />
+            break;
+
+        default:
+            <circle fill="#e58a9d" r="23" />
+            <path class="item-line" d="M-20-8q20-8 38 4M-22 4q22-6 42 6M-14 18Q-10-4 6-21M2 22Q14 4 12-18" />
+            break;
+    }
+</g>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+}

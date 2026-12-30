@@ -1,0 +1,81 @@
+<div class="start">
+<section class="card">
+    <fieldset>
+        <legend>What are you sending?</legend>
+        <div class="options">
+            @foreach (var item in Items)
+            {
+                <label class="option">
+                    <input type="radio" name="contents" checked="@(item == _item)" @onchange="() => ChooseItem(item)" />
+                    <span><span class="option-icon" aria-hidden="true">@item.Icon</span>@item.Label</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>How fast?</legend>
+        <div class="options">
+            @foreach (var service in Services)
+            {
+                <label class="option">
+                    <input type="radio" name="service" checked="@(service == _service)" @onchange="() => ChooseService(service)" />
+                    <span><strong>@service.Name</strong> $@service.Price, @service.PromisedDays days</span>
+                </label>
+            }
+        </div>
+        <p class="hint">Express customers get unhappy faster when a parcel is late.</p>
+    </fieldset>
+
+    <button class="button button-main" type="button" disabled="@_isLeaving" @onclick="SendAsync">Send parcel</button>
+</section>
+
+<StartScene ItemName="@_item.Name" Comment="@_comment" IsExpress="_service == DeliveryService.Express" IsLeaving="_isLeaving" />
+</div>
+
+@code {
+    private record Item(string Icon, string Label, string Name, string Comment);
+
+    private static readonly TimeSpan LeavingTime = TimeSpan.FromMilliseconds(900);
+
+    private static readonly Item[] Items =
+    [
+        new("🧶", "Cat toy", "cat toy", "A cat toy? Let me test it first."),
+        new("📚", "Book", "book", "A book! I promise not to sleep on it."),
+        new("🎧", "Headphones", "headphones", "Headphones? They don't fit my ears."),
+        new("☕", "Coffee", "coffee", "Coffee! Who needs a nap now?")
+    ];
+
+    private static readonly DeliveryService[] Services = [DeliveryService.Standard, DeliveryService.Express];
+
+    private Item _item = Items[0];
+    private DeliveryService _service = Services[0];
+    private string _comment = "What should I carry today?";
+    private bool _isLeaving;
+
+    [Parameter, EditorRequired]
+    public EventCallback<Parcel> OnSend { get; set; }
+
+    private void ChooseItem(Item item)
+    {
+        _item = item;
+        _comment = item.Comment;
+    }
+
+    private void ChooseService(DeliveryService service)
+    {
+        _service = service;
+        _comment = service == DeliveryService.Express ? "Express? I need my sunglasses." : "No rush. I like the view.";
+    }
+
+    private async Task SendAsync()
+    {
+        // The cat runs away with the parcel before the journey starts
+        _isLeaving = true;
+        _comment = "Here we go!";
+        await Task.Delay(LeavingTime);
+
+        var parcel = new Parcel(_item.Name, _service);
+        await OnSend.InvokeAsync(parcel);
+    }
+}

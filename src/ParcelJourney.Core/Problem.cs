@@ -1,0 +1,15 @@
+namespace ParcelJourney.Core;
+
+public class Problem
+{
+    public required JourneyStep Step { get; init; }
+
+    public required string Title { get; init; }
+
+    public required string Description { get; init; }
+
+    // A short fact shown after the visitor makes a choice
+    public required string RealLife { get; init; }
+
+    public required IReadOnlyList<ProblemChoice> Choices { get; init; }
+}

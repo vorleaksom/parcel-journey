@@ -1,0 +1,18 @@
+<section class="card problem-card" role="alert">
+    <h2>@Problem.Title</h2>
+    <p>@Problem.Description</p>
+    <div class="choices">
+        @foreach (var choice in Problem.Choices)
+        {
+            <button class="button button-light" type="button" @onclick="() => OnChoose.InvokeAsync(choice)">@choice.Text</button>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Problem Problem { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<ProblemChoice> OnChoose { get; set; }
+}

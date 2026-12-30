@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ParcelJourney.Core/ParcelJourney.Core.csproj" />
+    <Project Path="src/ParcelJourney.Web/ParcelJourney.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ParcelJourney.Tests/ParcelJourney.Tests.csproj" />
+  </Folder>
+</Solution>

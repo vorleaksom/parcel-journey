@@ -1,0 +1,43 @@
+<section class="card lesson-card" role="status">
+    <h2>What happened</h2>
+    <p>@Lesson.Choice.Result</p>
+    <p class="effects">
+        @foreach (var effect in GetEffects())
+        {
+            <span>@effect</span>
+        }
+    </p>
+    <div class="real-life">
+        <h3>In real life</h3>
+        <p>@Lesson.Problem.RealLife</p>
+    </div>
+    <button class="button button-main" type="button" @onclick="OnContinue">Continue</button>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Lesson Lesson { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnContinue { get; set; }
+
+    private List<string> GetEffects()
+    {
+        var effects = new List<string>();
+
+        if (Lesson.Choice.DelayDays > 0)
+        {
+            var unit = Lesson.Choice.DelayDays == 1 ? "day" : "days";
+            effects.Add($"{Lesson.Choice.DelayDays} {unit} late");
+        }
+
+        if (Lesson.Choice.ExtraCost > 0)
+        {
+            effects.Add($"${Lesson.Choice.ExtraCost} extra cost");
+        }
+
+        effects.Add($"{Lesson.HappinessLost}% less happy");
+
+        return effects;
+    }
+}

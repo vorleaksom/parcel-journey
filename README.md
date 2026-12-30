@@ -1,0 +1,52 @@
+# Parcel Journey
+
+Ever wondered why your parcel is late? This small game explains it: help the cat deliver a parcel from Phnom Penh to Tokyo and solve the problems on the way.
+
+**Try it:** https://vorleaksom.github.io/parcel-journey/
+
+## How it works
+
+- Choose what to send, and Standard or Express delivery.
+- The parcel moves through six steps: order, pick-up, export hub, flight, customs and delivery.
+- Two of three possible problems happen on each journey: a storm, a customs check or a missing house number.
+- After each choice, a short tip explains what happens in real life.
+- Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars.
+
+## Learn customs
+
+A short introduction to customs, told as the trip of one parcel, with a small quiz.
+
+## Customs tools
+
+- **Description checker:** finds descriptions that are too vague for customs, such as "gift" or "spare parts".
+- **Import cost estimate:** calculates duty and tax, and shows each step.
+
+The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
+
+The game uses made-up data. There is no server and no database: the C# code runs in the browser.
+
+## Built with
+
+- C# and .NET 10
+- Blazor WebAssembly
+- NUnit
+- GitHub Actions and GitHub Pages
+
+I used Claude Code to help me build it.
+
+## Project structure
+
+| Folder | What is inside |
+|---|---|
+| `src/ParcelJourney.Core` | The rules of the journey and the customs tools, without any user interface |
+| `src/ParcelJourney.Web` | The Blazor pages |
+| `tests/ParcelJourney.Tests` | Unit tests for the rules |
+
+## Run it on your computer
+
+You need the .NET 10 SDK.
+
+```bash
+dotnet run --project src/ParcelJourney.Web
+dotnet test
+```
