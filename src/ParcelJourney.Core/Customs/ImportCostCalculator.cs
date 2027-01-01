@@ -10,13 +10,12 @@ public static class ImportCostCalculator
         ArgumentOutOfRangeException.ThrowIfNegative(request.DutyRate);
         ArgumentOutOfRangeException.ThrowIfNegative(request.TaxRate);
 
-        var customsValue = request.IncludeShipping
-            ? request.GoodsValue + request.ShippingCost + request.InsuranceCost
-            : request.GoodsValue;
+        var fullValue = request.GoodsValue + request.ShippingCost + request.InsuranceCost;
+        var customsValue = request.IncludeShipping ? fullValue : request.GoodsValue;
         var duty = GetPercent(customsValue, request.DutyRate);
 
-        // The tax is also charged on the duty
-        var tax = GetPercent(customsValue + duty, request.TaxRate);
+        // The tax is also charged on the duty, and on shipping when the customs value leaves it out
+        var tax = GetPercent(fullValue + duty, request.TaxRate);
 
         return new ImportCostResult(customsValue, duty, tax);
     }

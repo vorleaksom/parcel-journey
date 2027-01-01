@@ -32,11 +32,11 @@ public class CustomsToolsTests
     }
 
     [Test]
-    public void Calculate_WithoutShipping_UsesOnlyTheGoodsValue()
+    public void Calculate_WithoutShippingInTheCustomsValue_StillChargesTaxOnShipping()
     {
         var result = ImportCostCalculator.Calculate(CreateRequest(includeShipping: false));
 
-        Assert.That(result, Is.EqualTo(new ImportCostResult(10000m, 400m, 2080m)));
+        Assert.That(result, Is.EqualTo(new ImportCostResult(10000m, 400m, 2380m)));
     }
 
     [Test]

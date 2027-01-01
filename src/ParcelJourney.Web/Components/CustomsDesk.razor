@@ -1,0 +1,45 @@
+@* The sky, the ground and the belt are wider than the picture, because a phone shows more at the sides *@
+<svg class="scene customs-desk" viewBox="0 0 480 230" aria-hidden="true">
+    <rect class="sky" x="-600" width="1700" height="230" />
+    <rect class="ground" x="-600" y="200" width="1700" height="30" />
+    <rect class="desk-tunnel" x="92" y="88" width="116" height="82" />
+
+    <g transform="translate(252 2) scale(0.5)">
+        <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+        <g class="desk-calm"><OfficerHead Mood="CatMood.Happy" /></g>
+        <g class="desk-worried"><OfficerHead Mood="CatMood.Worried" /></g>
+    </g>
+
+    <rect class="furniture" x="-600" y="170" width="1700" height="11" />
+    <path class="furniture" d="M40 181h10v19H40ZM250 181h10v19h-10ZM430 181h10v19h-10Z" />
+
+    @for (var index = 0; index < Parcels.Length; index++)
+    {
+        var isClear = Parcels[index] != VagueParcel;
+
+        <g class="desk-parcel" style="--wait: @(index * SecondsPerParcel - Parcels.Length * SecondsPerParcel)s">
+            <rect class="box" x="98" y="112" width="104" height="58" rx="5" />
+            <path class="tape" d="M150 112v58" />
+            <rect class="desk-label" x="101" y="134" width="98" height="26" rx="4" />
+            <text class="desk-text" x="150" y="153">@Parcels[index]</text>
+            <g class="desk-mark @(isClear ? "" : "vague")">
+                <circle cx="190" cy="114" r="18" />
+                <text x="190" y="120">@(isClear ? "OK" : "?")</text>
+            </g>
+        </g>
+    }
+
+    <rect class="desk-scan" x="92" y="90" width="116" height="7" />
+    <path class="machine" d="M80 170V44q0-12 12-12h116q12 0 12 12v126h-12V88H92v82Z" />
+    <text class="sign-text" x="150" y="66">CUSTOMS</text>
+</svg>
+
+@code {
+    // The description checker on this page says the same about these names
+    private const string VagueParcel = "Gift";
+
+    // The same time as in app.css
+    private const int SecondsPerParcel = 5;
+
+    private static readonly string[] Parcels = ["Red wool hat", VagueParcel, "Steel tea cup"];
+}
