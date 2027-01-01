@@ -24,6 +24,13 @@
     {
         <p class="hint">You brought @Flight.Coins of @Flight.Waves.Count(wave => wave.Contains(SkyThing.Coin)) coins from the clouds.</p>
     }
+    @if (Surprise is { IsOpen: true })
+    {
+        <div class="trip-sticker">
+            <span class="trip-sticker-icon" aria-hidden="true">@Surprise.Sticker.Icon</span>
+            <p><strong>@(Surprise.IsNew ? "New sticker:" : "Found again:") @Surprise.Sticker.Name</strong><small>You have @StickerCount of @StickerCatalog.All.Count stickers</small></p>
+        </div>
+    }
     <p class="coin-line"><span class="coin-icon" aria-hidden="true"></span> <strong>+@(EarnedCoins + BadgeCoins) coins</strong>@BadgeText, you have @TotalCoins now. <a href="shop">Open Num Num's shop</a></p>
     @if (OpenedCity != null)
     {
@@ -66,6 +73,13 @@
     // Not finished when the player skipped the flight
     [Parameter]
     public FlyingGame? Flight { get; set; }
+
+    // The surprise box of this journey
+    [Parameter]
+    public Surprise? Surprise { get; set; }
+
+    [Parameter]
+    public int StickerCount { get; set; }
 
     [Parameter, EditorRequired]
     public EventCallback OnRestart { get; set; }

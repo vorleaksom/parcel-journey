@@ -96,7 +96,7 @@ else
             }
             else if (IsDelivered)
             {
-                <ResultCard Journey="_journey" Sorting="_sorting" Boxes="_boxes" Flight="_flight" EarnedCoins="_reward.Coins" NewBadges="_reward.NewBadges" HasNewSuit="_hasNewSuit" OpenedCity="_reward.OpenedCity" TotalCoins="_wardrobe?.Coins ?? 0" OnRestart="Restart" OnOpenMap="ShowNewCityAsync" />
+                <ResultCard Journey="_journey" Sorting="_sorting" Boxes="_boxes" Flight="_flight" Surprise="_surprise" StickerCount="_stickerBook?.FoundNames.Count ?? 0" EarnedCoins="_reward.Coins" NewBadges="_reward.NewBadges" HasNewSuit="_hasNewSuit" OpenedCity="_reward.OpenedCity" TotalCoins="_wardrobe?.Coins ?? 0" OnRestart="Restart" OnOpenMap="ShowNewCityAsync" />
             }
 
             <TrackingHistory Events="_journey.History" />
@@ -137,6 +137,11 @@ else
     private bool HasSurpriseHere
     {
         get { return _surprise != null && _surprise.Sticker.Step == _journey?.CurrentStep; }
+    }
+
+    private bool IsSurpriseWaiting
+    {
+        get { return HasSurpriseHere && !_surprise!.IsOpen; }
     }
 
     protected override void OnInitialized()
@@ -228,6 +233,12 @@ else
             StateHasChanged();
             await WaitAsync();
 
+            // The trip never goes on while the box is closed
+            if (IsSurpriseWaiting)
+            {
+                continue;
+            }
+
             if (journey.CurrentStep == JourneyStep.ExportHub && _sorting == null && _boxes == null)
             {
                 StartHubGame(journey.Parcel.Destination);
@@ -275,9 +286,9 @@ else
 
     private async Task WaitAsync()
     {
-        if (HasSurpriseHere && !_surprise!.IsOpen)
+        if (IsSurpriseWaiting)
         {
-            await _surprise.Opened;
+            await _surprise!.Opened;
             await Task.Delay(SurpriseTime);
 
             return;
