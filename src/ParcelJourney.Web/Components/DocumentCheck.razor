@@ -10,7 +10,7 @@
         <div class="officer-row">
             <OfficerCat Mood="@(HasGoodScore ? CatMood.Happy : CatMood.Waiting)" />
             <div class="check @(HasGoodScore ? "good" : "almost")" role="status">
-                <strong>@_checklist.Score of @_checklist.MaxScore correct</strong>
+                <strong>@_checklist.Score of @_checklist.MaxScore choices are right</strong>
                 <p>@(HasGoodScore ? "Your paperwork is in order. That is the nicest thing I can say." : "Not bad! Paperwork is hard, even with four paws.")</p>
             </div>
         </div>
@@ -58,8 +58,8 @@
             <div class="officer-row">
                 <OfficerCat Mood="@(IsPerfect ? CatMood.Happy : CatMood.Worried)" />
                 <div class="check @(IsPerfect ? "good" : "almost")" role="status">
-                    <strong>@_checklist.ScenarioScore of @_checklist.CurrentScenario.Answers.Count correct</strong>
-                    <p>@(IsPerfect ? "Perfect! I have nothing to complain about." : "Read the notes above, then try the next shipment.")</p>
+                    <strong>@(IsPerfect ? "Perfect! You ticked what it needs and left out the rest." : $"{_checklist.ScenarioScore} of {_checklist.CurrentScenario.Answers.Count} choices are right")</strong>
+                    <p>@(IsPerfect ? "I have nothing to complain about." : "A document you leave out counts as a choice too. Read the notes above to see why.")</p>
                 </div>
             </div>
             <div class="quiz-buttons">
