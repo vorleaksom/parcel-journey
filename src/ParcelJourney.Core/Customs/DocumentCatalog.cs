@@ -41,7 +41,7 @@ public static class DocumentCatalog
             "An online shop in Phnom Penh sells one cotton cat toy to a customer in Tokyo. An express courier sends it by air.",
             [
                 new DocumentAnswer(Invoice, Needed, "Customs needs the price and a clear description, even for one toy."),
-                new DocumentAnswer(PackingList, Optional, "It can help, but the invoice already describes one item in one box. Ask the courier."),
+                new DocumentAnswer(PackingList, Optional, "The invoice already describes one item in one box. But Japan Customs lists this document for imports, so ask the courier."),
                 new DocumentAnswer(AirWaybill, Needed, "The courier transports the parcel by air."),
                 new DocumentAnswer(Declaration, Needed, "The parcel enters another country. The courier usually sends the declaration for the customer."),
                 new DocumentAnswer(Permit, NotNeeded, "A cotton cat toy is normally not a controlled product."),

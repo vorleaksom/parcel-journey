@@ -9,23 +9,26 @@
                 <button type="button" aria-pressed="@(_isDap ? "false" : "true")" @onclick="() => Choose(false)">DDP<small>Delivered Duty Paid</small></button>
             </div>
             <TaxPicture IsBuyerPaying="_isDap" />
+        </div>
+        <div>
             <p class="terms-example" aria-live="polite">
                 <strong>Example:</strong> you buy headphones for $150.
                 @(_isDap ? "With DAP, the courier may ask you to pay the import tax before the delivery." : "With DDP, the shop takes care of the import tax.")
             </p>
-        </div>
-        <div>
-            <table class="terms @(_isDap ? "dap" : "ddp")">
-                <thead>
-                    <tr><th scope="col">Who does it?</th><th scope="col">DAP</th><th scope="col">DDP</th></tr>
-                </thead>
-                <tbody>
-                    <tr><th scope="row">Transport to the agreed place</th><td>Seller</td><td>Seller</td></tr>
-                    <tr><th scope="row">Import clearance</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
-                    <tr><th scope="row">Duty and import tax</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
-                </tbody>
-            </table>
-            <p class="hint">Incoterms® 2020 has 11 rules, and these are only two of them. They share the work between a seller and a buyer. They do not replace customs law.</p>
+            <details class="fold">
+                <summary>See details</summary>
+                <table class="terms @(_isDap ? "dap" : "ddp")">
+                    <thead>
+                        <tr><th scope="col">Who does it?</th><th scope="col">DAP</th><th scope="col">DDP</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Transport to the agreed place</th><td>Seller</td><td>Seller</td></tr>
+                        <tr><th scope="row">Import clearance</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
+                        <tr><th scope="row">Duty and import tax</th><td><strong>Buyer</strong></td><td>Seller</td></tr>
+                    </tbody>
+                </table>
+                <p class="hint">Incoterms® 2020 has 11 rules, and these are only two of them. They share the work between a seller and a buyer. They do not replace customs law.</p>
+            </details>
         </div>
     </div>
 </section>
