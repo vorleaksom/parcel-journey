@@ -41,6 +41,8 @@ The game uses made-up data. There is no server: the C# code runs in the browser,
 
 The game has a light and a dark theme. It follows your computer until you choose one with the button in the menu.
 
+You can install the game on your phone or computer from the browser menu. It also works offline after the first visit.
+
 Sounds are off until you turn them on. They are made in code with the Web Audio API, so there are no audio files.
 
 ## Built with

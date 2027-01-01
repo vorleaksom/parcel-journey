@@ -9,6 +9,9 @@
     <base href="/" />
     <link rel="preload" id="webassembly" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#eef1f6" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" />
@@ -17,12 +20,18 @@
         // Use the same light or dark choice as the portfolio
         const savedTheme = localStorage.getItem("theme");
         const systemTheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.dataset.theme = savedTheme || systemTheme;
+        setTheme(savedTheme || systemTheme);
+
+        // The bar at the top of the phone gets the background color of the page
+        function setTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            document.querySelector("meta[name='theme-color']").content = theme === "dark" ? "#0f1626" : "#eef1f6";
+        }
 
         function toggleTheme() {
-            const page = document.documentElement;
-            page.dataset.theme = page.dataset.theme === "dark" ? "light" : "dark";
-            localStorage.setItem("theme", page.dataset.theme);
+            const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            setTheme(theme);
+            localStorage.setItem("theme", theme);
         }
     </script>
     <script type="importmap"></script>
@@ -41,6 +50,7 @@
         <a href="." class="reload">Reload</a>
     </div>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script>navigator.serviceWorker?.register("service-worker.js", { updateViaCache: "none" });</script>
 </body>
 
 </html>
