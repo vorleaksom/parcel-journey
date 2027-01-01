@@ -51,6 +51,34 @@ else if (Problem == ProblemCatalog.DoorCode)
         <path class="keypad-keys" d="M388 44h0M403 44h0M418 44h0M388 60h0M403 60h0M418 60h0M388 76h0M403 76h0M418 76h0" />
     </g>
 }
+else if (Problem == ProblemCatalog.HouseNumber)
+{
+    <g class="battery">
+        <rect class="address-plate" x="352" y="12" width="96" height="44" rx="6" />
+        @HouseNumber
+    </g>
+}
+else if (Problem == ProblemCatalog.Magpie)
+{
+    <g class="magpie">
+        <path class="magpie-dark" d="M352 46l44-16-10 22 22 8-38 8Z" />
+        <ellipse class="magpie-dark" cx="342" cy="56" rx="30" ry="14" />
+        <circle class="magpie-dark" cx="314" cy="50" r="12" />
+        <path class="magpie-white" d="M320 40q14-2 24 6-10 10-20 8Z" />
+        <path class="magpie-dark" d="M334 54q4-34 38-50 2 30-16 52Z" />
+        <path class="magpie-white" d="M346 46q4-16 18-26 0 16-8 26Z" />
+        <path class="magpie-beak" d="M303 48l-18 8 19 2Z" />
+        <circle class="magpie-eye" cx="311" cy="47" r="2.6" />
+    </g>
+}
+else if (Problem == ProblemCatalog.MissingHsCode)
+{
+    <g class="battery">
+        <rect class="paper" x="356" y="10" width="110" height="64" rx="8" />
+        @CodeTitle
+        <path class="code-gaps" d="M368 58h10M384 58h10M400 58h10M416 58h10M432 58h10M448 58h10" />
+    </g>
+}
 
 @code {
     // Razor keeps the text tag for itself, so the SVG text is added as markup
@@ -58,6 +86,9 @@ else if (Problem == ProblemCatalog.DoorCode)
     private static readonly MarkupString HighPrice = new("<text class=\"tag-text\" x=\"378\" y=\"105\">$150</text>");
     private static readonly MarkupString BillTitle = new("<text class=\"bill-title\" x=\"378\" y=\"84\">TAX</text>");
     private static readonly MarkupString BellSound = new("<text class=\"bell-sound\" x=\"400\" y=\"40\">Ding dong!</text>");
+
+    private static readonly MarkupString HouseNumber = new("<text class=\"plate-text\" x=\"400\" y=\"43\">3-2-1</text>");
+    private static readonly MarkupString CodeTitle = new("<text class=\"bill-title\" x=\"411\" y=\"37\">HS code</text>");
 
     [Parameter, EditorRequired]
     public required Problem? Problem { get; set; }

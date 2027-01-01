@@ -307,6 +307,99 @@ public static class ProblemCatalog
         ]
     };
 
+    public static readonly Problem HouseNumber = new()
+    {
+        Step = JourneyStep.Delivery,
+        OnlyIn = DestinationCatalog.Tokyo,
+        Title = "Which house is number 1?",
+        Description = "The address says 3-2-1, but there is no street name. What should Num Num do?",
+        RealLife = "Most streets in Japan have no name in the address. The numbers show the area, the block and the building. For an apartment, add the room number too.",
+        Choices =
+        [
+            new ProblemChoice
+            {
+                Text = "Call the customer",
+                Result = "The customer explained it: area 3, block 2, building 1. The parcel arrived the next day.",
+                DelayDays = 1
+            },
+            new ProblemChoice
+            {
+                Text = "Ask a taxi driver for help",
+                Result = "The driver knew the block and found the house the same day.",
+                ExtraCost = 9
+            },
+            new ProblemChoice
+            {
+                Text = "Ring every bell",
+                Result = "Num Num rang 31 bells in two days. Now the whole block is awake.",
+                DelayDays = 2,
+                TrustLost = 15
+            }
+        ]
+    };
+
+    public static readonly Problem Magpie = new()
+    {
+        Step = JourneyStep.Delivery,
+        OnlyIn = DestinationCatalog.Sydney,
+        Title = "A magpie guards the street",
+        Description = "A magpie swoops at Num Num's head each time the van door opens. What should the cat do?",
+        RealLife = "In Sydney, some magpies swoop at people between August and October to protect their nests. They are protected by law, so walk away calmly and never hurt them.",
+        Choices =
+        [
+            new ProblemChoice
+            {
+                Text = "Come back tomorrow with an umbrella",
+                Result = "The umbrella worked, and the parcel arrived the next day.",
+                DelayDays = 1
+            },
+            new ProblemChoice
+            {
+                Text = "Take the long way around",
+                Result = "Num Num used the back street. It cost more fuel, but the magpie stayed calm.",
+                ExtraCost = 9
+            },
+            new ProblemChoice
+            {
+                Text = "Hiss at the magpie",
+                Result = "The magpie called its friends. Num Num hid in the van for two days.",
+                DelayDays = 2,
+                TrustLost = 15
+            }
+        ]
+    };
+
+    public static readonly Problem MissingHsCode = new()
+    {
+        Step = JourneyStep.Flight,
+        OnlyIn = DestinationCatalog.Paris,
+        Title = "The product code is missing",
+        Description = "The parcel has no HS code, so it can't fly to the EU yet. What should Num Num do?",
+        RealLife = "For parcels by air to the EU, couriers ask for a clear description and an HS code of at least six digits for each product.",
+        Choices =
+        [
+            new ProblemChoice
+            {
+                Text = "Ask the shop for the code",
+                Result = "The shop sent the code, and the parcel left the next day.",
+                DelayDays = 1
+            },
+            new ProblemChoice
+            {
+                Text = "Ask a customs expert to find it",
+                Result = "The expert found the right code the same day.",
+                ExtraCost = 12
+            },
+            new ProblemChoice
+            {
+                Text = "Write any six numbers",
+                Result = "That was the code for frozen fish. Customs had many questions, and Num Num got hungry.",
+                DelayDays = 2,
+                TrustLost = 15
+            }
+        ]
+    };
+
     public static readonly IReadOnlyList<Problem> All =
     [
         FlightDelay,
@@ -318,7 +411,10 @@ public static class ProblemCatalog
         SurpriseTax,
         NobodyHome,
         StrawPadding,
-        DoorCode
+        DoorCode,
+        HouseNumber,
+        Magpie,
+        MissingHsCode
     ];
 
     // Every packing mistake brings its own problem, and each city adds its surprises at other steps.

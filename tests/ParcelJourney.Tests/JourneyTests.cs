@@ -1,4 +1,5 @@
 using ParcelJourney.Core;
+using ParcelJourney.Core.Destinations;
 
 namespace ParcelJourney.Tests;
 
@@ -192,7 +193,7 @@ public class JourneyTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All.Where(problem => problem.CausedBy == null && problem.OnlyIn == null)));
+            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All.Where(problem => problem.CausedBy == null && (problem.OnlyIn == null || problem.OnlyIn == DestinationCatalog.Tokyo))));
             Assert.That(withBook, Is.EquivalentTo(withHeadphones.Except([ProblemCatalog.BatteryInside])));
         });
     }
@@ -220,10 +221,13 @@ public class JourneyTests
             select new[] { first, second };
     }
 
+    // For a player who met every problem, because a new one always comes first
     private static HashSet<Problem> PickManyTimes(string contents)
     {
+        var metTitles = ProblemCatalog.All.Select(problem => problem.Title).ToList();
+
         return Enumerable.Range(0, 200)
-            .SelectMany(seed => ProblemCatalog.PickRandom(new Random(seed), CreateParcel(contents, []), []))
+            .SelectMany(seed => ProblemCatalog.PickRandom(new Random(seed), CreateParcel(contents, []), metTitles))
             .ToHashSet();
     }
 

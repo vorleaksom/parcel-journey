@@ -7,6 +7,9 @@ public record Destination(string City, Country Country, double Latitude, double 
     // Problems that do not come from the packing. More of them make the city harder
     public int SurpriseCount { get; init; } = 1;
 
+    // The first game at the export hub on the way to this city, packing boxes or the belt
+    public bool StartsWithBoxes { get; init; }
+
     // What the cat says when the player chooses the city
     public required string Comment { get; init; }
 

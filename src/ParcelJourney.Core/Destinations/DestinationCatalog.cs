@@ -13,6 +13,7 @@ public static class DestinationCatalog
     public static readonly Destination Sydney = new("Sydney", SortingCatalog.Australia, -33.87, 151.21)
     {
         SurpriseCount = 2,
+        StartsWithBoxes = true,
         Comment = "Sydney! Do kangaroos chase cats?",
         GoodToKnow = "Australia protects its plants and animals. Never use straw or dried plants as padding. Paper and foam are fine."
     };

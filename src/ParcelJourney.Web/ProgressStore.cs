@@ -21,15 +21,13 @@ public class ProgressStore
     private const string StickersKey = "parcel-journey-stickers";
     private const string CitiesKey = "parcel-journey-cities";
     private const string HubGameKey = "parcel-journey-hub-game";
-    private const string BoxesName = "boxes";
-    private const string BeltName = "belt";
 
     private readonly IJSInProcessRuntime _js;
     private readonly PlayerProgress _progress = new([], []);
     private readonly Wardrobe _wardrobe = new(0, [], []);
     private readonly StickerBook _stickerBook = new([]);
     private readonly TravelMap _travelMap = new([]);
-    private bool _isBoxTurn;
+    private readonly HubTurns _hubTurns = new();
 
     public ProgressStore(IJSRuntime js)
     {
@@ -108,17 +106,16 @@ public class ProgressStore
         return _travelMap;
     }
 
-    // The belt and the boxes take turns at the export hub. The belt comes first
-    public bool TakeBoxTurn()
+    // Returns true when the packing game is next at the export hub, and false for the belt
+    public bool TakeBoxTurn(Destination destination)
     {
-        if (TryRead(HubGameKey, out var saved))
+        if (TryRead(HubGameKey, out var switchedCities))
         {
-            _isBoxTurn = saved.FirstOrDefault() == BoxesName;
+            _hubTurns.Restore(switchedCities);
         }
 
-        var isBoxTurn = _isBoxTurn;
-        _isBoxTurn = !isBoxTurn;
-        Write(HubGameKey, [_isBoxTurn ? BoxesName : BeltName]);
+        var isBoxTurn = _hubTurns.TakeBoxTurn(destination);
+        Write(HubGameKey, _hubTurns.SwitchedCities);
 
         return isBoxTurn;
     }

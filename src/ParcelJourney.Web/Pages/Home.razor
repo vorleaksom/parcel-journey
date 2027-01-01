@@ -81,7 +81,12 @@ else
 
             @if (IsDelivered && _progress != null)
             {
-                <BadgeShelf Progress="_progress" NewBadges="_reward.NewBadges" />
+                <BadgeShelf Progress="_progress" NewBadges="_reward.NewBadges">
+                    @if (_stickerBook != null)
+                    {
+                        <StickerShelf Book="_stickerBook" NewSticker="@(_surprise is { IsNew: true } ? _surprise.Sticker : null)" />
+                    }
+                </BadgeShelf>
             }
         </div>
 
@@ -272,7 +277,7 @@ else
 
     private void StartHubGame(Destination destination)
     {
-        if (Store.TakeBoxTurn())
+        if (Store.TakeBoxTurn(destination))
         {
             _boxes = BoxCatalog.CreateGame(Random.Shared, destination);
             _isPacking = true;

@@ -51,7 +51,7 @@ public class TravelMapTests
     }
 
     [Test]
-    public void PickRandom_CityProblem_ComesFirstWithOneMoreSurprise([Range(1, 10)] int seed)
+    public void PickRandom_OnTheFirstTrip_GivesTheProblemsOfTheCity([Range(1, 10)] int seed)
     {
         var paris = ProblemCatalog.PickRandom(new Random(seed), CreateParcel(DestinationCatalog.Paris), []);
         var sydney = ProblemCatalog.PickRandom(new Random(seed), CreateParcel(DestinationCatalog.Sydney), []);
@@ -59,13 +59,9 @@ public class TravelMapTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(paris, Has.Count.EqualTo(2));
-            Assert.That(paris[0], Is.EqualTo(ProblemCatalog.DoorCode));
-            Assert.That(paris[1].Step, Is.Not.EqualTo(JourneyStep.Delivery));
-            Assert.That(sydney, Has.Count.EqualTo(2));
-            Assert.That(sydney[0], Is.EqualTo(ProblemCatalog.StrawPadding));
-            Assert.That(sydney[1].Step, Is.Not.EqualTo(JourneyStep.Customs));
-            Assert.That(tokyo.Single().OnlyIn, Is.Null);
+            Assert.That(paris, Is.EquivalentTo(new[] { ProblemCatalog.DoorCode, ProblemCatalog.MissingHsCode }));
+            Assert.That(sydney, Is.EquivalentTo(new[] { ProblemCatalog.StrawPadding, ProblemCatalog.Magpie }));
+            Assert.That(tokyo, Is.EquivalentTo(new[] { ProblemCatalog.HouseNumber }));
         });
     }
 

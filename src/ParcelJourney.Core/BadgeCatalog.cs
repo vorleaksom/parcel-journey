@@ -11,7 +11,7 @@ public static class BadgeCatalog
 
     public static readonly Badge CustomsExpert = new("🧢", "Customs Expert", "Get every answer right in the document checklist on the Learn page.", 15);
 
-    public static readonly Badge JourneyMaster = new("🗺️", "Journey Master", "Meet all ten problems. Some need headphones, careless packing or a new city.", 40);
+    public static readonly Badge JourneyMaster = new("🗺️", "Journey Master", "Meet every problem. Some need headphones, careless packing or a new city.", 40);
 
     public static readonly Badge ParcelDetective = new("🕵️", "Parcel Detective", "Solve a case on the Detective page.", 20);
 

@@ -619,6 +619,7 @@ button.surprise span { animation: surprise 1.2s ease-in-out infinite; }
 .trip-sticker small { color: var(--text-soft); font-size: 0.9rem; }
 .stickers { margin-top: 20px; }
 .badges .stickers ul { grid-template-columns: repeat(8, 1fr); }
+.delivered .badges .stickers ul { grid-template-columns: repeat(4, 1fr); }
 .stickers .locked strong { color: var(--text-soft); font-weight: 400; }
 
 /* ===== Cat shop ===== */
@@ -722,6 +723,15 @@ a.coin-count:hover { border-color: var(--main); }
 .straw { fill: none; stroke: #dcb13c; stroke-width: 4; stroke-linecap: round; }
 .keypad { fill: #4b5a7c; stroke: #fff; stroke-width: 3; }
 .keypad-screen { fill: #e5604a; }
+.address-plate { fill: #2456a6; stroke: #fff; stroke-width: 3; }
+.plate-text { fill: #fff; font: 700 26px Poppins, system-ui, sans-serif; text-anchor: middle; }
+.magpie { transform-box: fill-box; transform-origin: center; animation: swoop 1.8s ease-in-out infinite; }
+.magpie-dark { fill: #1b2338; }
+[data-theme="dark"] .magpie { filter: drop-shadow(0 0 1.5px #ffffff); }
+.magpie-white { fill: #fff; }
+.magpie-beak { fill: #b9c3d6; }
+.magpie-eye { fill: #e0603c; }
+.code-gaps { fill: none; stroke: #e5604a; stroke-width: 4; stroke-linecap: round; }
 .keypad-keys { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; }
 .roof { fill: none; stroke: #1f6b72; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
 .sign { fill: #1f6b72; }
@@ -817,6 +827,7 @@ a.coin-count:hover { border-color: var(--main); }
 @keyframes ring { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @keyframes sweat { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(26px); } }
 @keyframes puff { 0% { opacity: 0; transform: translateX(-8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(22px); } }
+@keyframes swoop { 50% { transform: translate(-26px, 16px) rotate(-8deg); } }
 @keyframes badge { 40% { transform: scale(1.25) rotate(-8deg); } 70% { transform: scale(0.95) rotate(6deg); } }
 @keyframes speed { from { transform: translateX(40px); opacity: 0; } 50% { opacity: 1; } to { transform: translateX(-40px); opacity: 0; } }
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }

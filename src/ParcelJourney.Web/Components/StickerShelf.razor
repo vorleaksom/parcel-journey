@@ -4,11 +4,16 @@
         @foreach (var sticker in StickerCatalog.All)
         {
             var isFound = Book.Has(sticker);
+            var isNew = sticker == NewSticker;
 
             <li>
-                <button class="@(isFound ? "earned" : "locked")" type="button" aria-pressed="@(sticker == _selected ? "true" : "false")" @onclick="() => Select(sticker)">
+                <button class="@(isFound ? isNew ? "earned new" : "earned" : "locked")" type="button" aria-pressed="@(sticker == _selected ? "true" : "false")" @onclick="() => Select(sticker)">
                     <span class="badge-icon" aria-hidden="true">@(isFound ? sticker.Icon : "?")</span>
                     <strong>@(isFound ? sticker.Name : "Not found")</strong>
+                    @if (isNew)
+                    {
+                        <span class="badge-state">New!</span>
+                    }
                 </button>
             </li>
         }
@@ -22,6 +27,10 @@
     [Parameter, EditorRequired]
     public required StickerBook Book { get; set; }
 
+    // The sticker that the player found on this journey
+    [Parameter]
+    public Sticker? NewSticker { get; set; }
+
     private string Details
     {
         get
@@ -30,7 +39,7 @@
             {
                 return Book.IsFull
                     ? $"You found them all, and Num Num got the golden suit! The boxes still hide {CoinCalculator.MinSurpriseCoins} to {CoinCalculator.MaxSurpriseCoins} coins."
-                    : $"Every journey hides one surprise box 🎁. Tap it before Num Num moves on, and get a sticker and {CoinCalculator.MinSurpriseCoins} to {CoinCalculator.MaxSurpriseCoins} coins. Find all {StickerCatalog.All.Count} to get the golden suit.";
+                    : $"Every journey hides one surprise box 🎁. Num Num waits until you tap it, and you get a sticker and {CoinCalculator.MinSurpriseCoins} to {CoinCalculator.MaxSurpriseCoins} coins. Find all {StickerCatalog.All.Count} to get the golden suit.";
             }
 
             return Book.Has(_selected)
