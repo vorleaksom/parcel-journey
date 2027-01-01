@@ -23,6 +23,10 @@ const sounds = {
         tone({ from: 660, length: 0.12 });
         tone({ from: 880, length: 0.22, at: 0.11 });
     },
+    Coin: () => {
+        tone({ from: 988, length: 0.08 });
+        tone({ from: 1319, length: 0.35, at: 0.08 });
+    },
     Wrong: () => tone({ type: "triangle", from: 280, to: 170, length: 0.3 }),
     Delivered: () => {
         [523, 659, 784, 1047].forEach((note, index) => tone({ from: note, length: 0.22, at: index * 0.12 }));

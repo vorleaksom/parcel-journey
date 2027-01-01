@@ -1,7 +1,7 @@
 <dl class="numbers">
     <div>
         <dt>Day</dt>
-        <dd>@Journey.DaysSpent <small>of @Journey.Parcel.Service.PromisedDays</small></dd>
+        <dd>@Journey.DaysSpent <small>@DayText</small></dd>
     </div>
     <div>
         <dt>Extra cost</dt>
@@ -16,4 +16,17 @@
 @code {
     [Parameter, EditorRequired]
     public required Journey Journey { get; set; }
+
+    private string DayText
+    {
+        get
+        {
+            return Journey.DelayDays switch
+            {
+                0 => $"of {Journey.Parcel.Service.PromisedDays}",
+                1 => "1 day late",
+                _ => $"{Journey.DelayDays} days late"
+            };
+        }
+    }
 }

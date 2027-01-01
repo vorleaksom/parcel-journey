@@ -40,7 +40,7 @@ jobs:
       # GitHub Pages needs a real file for each page address
       - name: Add the other pages
         run: |
-          for page in detective learn tools; do
+          for page in detective learn shop tools; do
             mkdir publish/wwwroot/$page
             cp publish/wwwroot/index.html publish/wwwroot/$page/
           done

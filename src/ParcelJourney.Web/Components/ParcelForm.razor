@@ -1,6 +1,27 @@
 <div class="start">
 <section class="card">
     <fieldset>
+        <legend>Where to?</legend>
+        <div class="options">
+            @foreach (var city in DestinationCatalog.All)
+            {
+                @if (Map.IsOpen(city))
+                {
+                    <label class="option">
+                        <input type="radio" name="destination" checked="@(city == Destination)" @onchange="() => DestinationChanged.InvokeAsync(city)" />
+                        <span><span class="option-icon" aria-hidden="true">@city.Country.Icon</span>@city.City</span>
+                    </label>
+                }
+                else
+                {
+                    <button class="option-closed" type="button" aria-label="@city.City is closed, show how to open it" @onclick="() => OnOpenMap.InvokeAsync(city)"><span class="option-icon" aria-hidden="true">🔒</span>@city.City</button>
+                }
+            }
+            <button class="open-map" type="button" @onclick="() => OnOpenMap.InvokeAsync(null)"><span aria-hidden="true">🗺️</span> Open the map</button>
+        </div>
+    </fieldset>
+
+    <fieldset>
         <legend>What are you sending?</legend>
         <div class="options">
             @foreach (var item in Items)
@@ -55,7 +76,7 @@
         <p class="hint">Express customers get unhappy faster when a parcel is late.</p>
     </fieldset>
 
-    <button class="button button-main" type="button" disabled="@(_isLeaving || !IsPacked)" @onclick="SendAsync">Send parcel</button>
+    <button class="button button-main" type="button" disabled="@(_isLeaving || !IsPacked)" @onclick="SendAsync">Send parcel to @Destination.City</button>
     @if (!IsPacked)
     {
         <p class="hint">Choose the box, the description and the address first.</p>
@@ -108,9 +129,23 @@
 
     private Item _item = Items[0];
     private DeliveryService _service = Services[0];
-    private string _comment = "What should I carry today?";
+    private string _comment = "Hi, I'm Num Num! What should I carry today?";
     private bool _isLeaving;
+    private Destination? _lastDestination;
     private readonly Dictionary<PackingMistake, PackingOption> _packing = [];
+
+    [Parameter, EditorRequired]
+    public required Destination Destination { get; set; }
+
+    [Parameter]
+    public EventCallback<Destination> DestinationChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TravelMap Map { get; set; }
+
+    // With a closed city when the player wants to know how to open it
+    [Parameter, EditorRequired]
+    public EventCallback<Destination?> OnOpenMap { get; set; }
 
     [Parameter, EditorRequired]
     public EventCallback<Parcel> OnSend { get; set; }
@@ -118,6 +153,17 @@
     private bool IsPacked
     {
         get { return _packing.Count == PackingChoices.Length; }
+    }
+
+    // The player can also choose the city on the map
+    protected override void OnParametersSet()
+    {
+        if (_lastDestination != null && _lastDestination != Destination)
+        {
+            _comment = Destination.Comment;
+        }
+
+        _lastDestination = Destination;
     }
 
     private PackingOption? GetOption(PackingMistake mistake)
@@ -164,6 +210,7 @@
 
         var parcel = new Parcel(_item.Name, _service)
         {
+            Destination = Destination,
             Mistakes = _packing.Where(choice => !choice.Value.IsCareful).Select(choice => choice.Key).ToList()
         };
         await OnSend.InvokeAsync(parcel);

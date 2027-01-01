@@ -1,0 +1,30 @@
+@* This part is behind the cat, so it comes before the body *@
+@if (Item == ShopCatalog.Cape)
+{
+    @if (IsFlying)
+    {
+        <path class="cape cape-flying" d="M150 140Q60 104-40 140q34 24-4 62 100-16 194 10Z" />
+    }
+    else
+    {
+        <path class="cape" d="M138 222q-72 50-76 128h276q-4-78-76-128Z" />
+    }
+}
+
+@code {
+    private ShopItem? Item
+    {
+        get { return Preview ?? Wardrobe?.GetUsed(ShopPlace.Neck); }
+    }
+
+    // In the van and on the plane, the wind takes the cape
+    [Parameter]
+    public bool IsFlying { get; set; }
+
+    // The shop shows items that the cat does not use yet
+    [Parameter]
+    public ShopItem? Preview { get; set; }
+
+    [CascadingParameter]
+    public Wardrobe? Wardrobe { get; set; }
+}

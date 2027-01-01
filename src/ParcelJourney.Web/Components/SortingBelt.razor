@@ -1,0 +1,215 @@
+@inject SoundPlayer Sounds
+@inject PageScroller Scroller
+
+<div class="sorting">
+    <div class="sorting-top">
+        <svg class="sorting-cat" viewBox="80 30 240 215" aria-hidden="true"><CourierHead Mood="Mood" /></svg>
+        <p class="sorting-message" role="status">@Message</p>
+    </div>
+
+    @if (!_isStarted)
+    {
+        <div class="quiz-buttons">
+            <button class="button button-main" type="button" @onclick="StartAsync">Start sorting</button>
+            <button class="button button-light" type="button" @onclick="OnFinish">Skip</button>
+        </div>
+    }
+    else if (Game.IsFinished)
+    {
+        <div class="real-life">
+            <h3>In real life</h3>
+            <p>Machines read the label on each parcel and send it the right way. When a label is damaged or unclear, a person has to sort the parcel by hand.</p>
+        </div>
+        <button class="button button-main" type="button" @onclick="OnFinish">Continue</button>
+    }
+    else
+    {
+        <div class="sorting-belt @GetResultClass()">
+            <div @key="Game.CurrentParcel" class="sorting-move" style="--time: @GetBeltTime()" @onanimationend="MissAsync">
+                <div class="sorting-parcel">
+                    @if (Game.CurrentParcel.IsYours)
+                    {
+                        <span class="sorting-yours">Yours!</span>
+                    }
+                    <span class="sorting-label">
+                        @if (HasHelp)
+                        {
+                            <span aria-hidden="true">@Game.CurrentParcel.Country.Icon</span>
+                        }
+                        @Game.CurrentParcel.City
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="sorting-countries">
+            @foreach (var country in SortingCatalog.Countries)
+            {
+                <button class="button button-light @GetCountryClass(country)" type="button" @onclick="() => SortAsync(country)">
+                    <span class="sorting-icon" aria-hidden="true">@country.Icon</span>
+                    @country.Name
+                </button>
+            }
+        </div>
+        <p class="hint">Parcel @Game.Number of @Game.Total, @Game.Score sorted</p>
+    }
+</div>
+
+@code {
+    private const double SlowestSeconds = 5.5;
+    private const double FasterEachTime = 0.35;
+
+    // The first parcels also show the picture of their country
+    private const int ParcelsWithHelp = 3;
+
+    private static readonly TimeSpan ResultTime = TimeSpan.FromMilliseconds(900);
+
+    private bool _isStarted;
+    private Country? _chosenCountry;
+
+    [Parameter, EditorRequired]
+    public required SortingGame Game { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnFinish { get; set; }
+
+    private bool HasHelp
+    {
+        get { return Game.Number <= ParcelsWithHelp; }
+    }
+
+    private CatMood Mood
+    {
+        get
+        {
+            if (_isStarted && Game.IsFinished)
+            {
+                return Game.Score > Game.Total / 2 ? CatMood.Happy : CatMood.Relieved;
+            }
+
+            return Game.Result switch
+            {
+                null => CatMood.Waiting,
+                SortingResult.Right => CatMood.Happy,
+                _ => CatMood.Oops
+            };
+        }
+    }
+
+    private string Message
+    {
+        get
+        {
+            if (!_isStarted)
+            {
+                return "The export hub is busy! Send each parcel to the right country before it falls off the belt.";
+            }
+
+            if (Game.IsFinished)
+            {
+                return GetFinalMessage();
+            }
+
+            var parcel = Game.CurrentParcel;
+
+            return Game.Result switch
+            {
+                SortingResult.Right => parcel.IsYours ? "That was ours. Next stop: the plane!" : "Right!",
+                SortingResult.Wrong => $"Oops! {parcel.City} is in {parcel.Country.Name}.{GetRescueText(parcel)}",
+                SortingResult.Missed => $"It fell off! {parcel.City} is in {parcel.Country.Name}.{GetRescueText(parcel)}",
+                _ => parcel.IsYours ? "Look, this one is ours!" : $"Where is {parcel.City}?"
+            };
+        }
+    }
+
+    private string GetFinalMessage()
+    {
+        var score = $"{Game.Score} of {Game.Total} sorted.";
+
+        if (Game.Score == Game.Total)
+        {
+            return $"{score} Purr-fect! The hub wants to hire you.";
+        }
+
+        return Game.Score > Game.Total / 2
+            ? $"{score} Good work! I only chased a few."
+            : $"{score} I chased the rest. I need a nap.";
+    }
+
+    private static string GetRescueText(SortingParcel parcel)
+    {
+        return parcel.IsYours ? " I ran and got it back." : "";
+    }
+
+    private string GetBeltTime()
+    {
+        var seconds = SlowestSeconds - FasterEachTime * (Game.Number - 1);
+
+        return FormattableString.Invariant($"{seconds:0.00}s");
+    }
+
+    private string GetResultClass()
+    {
+        return Game.Result?.ToString().ToLowerInvariant() ?? "";
+    }
+
+    private string GetCountryClass(Country country)
+    {
+        if (Game.Result == null)
+        {
+            return "";
+        }
+
+        if (country == Game.CurrentParcel.Country)
+        {
+            return "right-country";
+        }
+
+        return country == _chosenCountry ? "wrong-country" : "";
+    }
+
+    private async Task StartAsync()
+    {
+        _isStarted = true;
+
+        // Blazor draws the belt only after this pause
+        await Task.Yield();
+        await Scroller.ShowAsync(".sorting");
+    }
+
+    private async Task SortAsync(Country country)
+    {
+        if (Game.IsFinished || Game.Result != null)
+        {
+            return;
+        }
+
+        _chosenCountry = country;
+        Game.Sort(country);
+
+        await ShowResultAsync();
+    }
+
+    // Runs when the parcel reaches the end of the belt. With reduced motion it waits in the middle, without a time limit
+    private async Task MissAsync()
+    {
+        // The small animation after an answer also ends here
+        if (Game.IsFinished || Game.Result != null)
+        {
+            return;
+        }
+
+        Game.Miss();
+
+        await ShowResultAsync();
+    }
+
+    private async Task ShowResultAsync()
+    {
+        await Sounds.PlayAsync(Game.Result == SortingResult.Right ? Sound.Right : Sound.Wrong);
+        StateHasChanged();
+        await Task.Delay(ResultTime);
+
+        _chosenCountry = null;
+        Game.MoveNext();
+    }
+}

@@ -1,83 +1,224 @@
 using Microsoft.JSInterop;
 using ParcelJourney.Core;
 using ParcelJourney.Core.Customs;
+using ParcelJourney.Core.Destinations;
 using ParcelJourney.Core.Detective;
+using ParcelJourney.Core.Shop;
+using ParcelJourney.Core.Surprises;
 
 namespace ParcelJourney.Web;
 
-// Keeps the badges in the visitor's own browser
+// Keeps the badges, the coins, the shop items, the stickers and the map in the visitor's own browser.
+// Every change reads the saved values first, because the game can be open in more than one tab.
 public class ProgressStore
 {
     private const string BadgesKey = "parcel-journey-badges";
     private const string ProblemsKey = "parcel-journey-problems";
+    private const string SolvedCasesKey = "parcel-journey-cases";
+    private const string CoinsKey = "parcel-journey-coins";
+    private const string OwnedItemsKey = "parcel-journey-items";
+    private const string UsedItemsKey = "parcel-journey-used-items";
+    private const string StickersKey = "parcel-journey-stickers";
+    private const string CitiesKey = "parcel-journey-cities";
 
-    private readonly IJSRuntime _js;
-    private PlayerProgress? _progress;
+    private readonly IJSInProcessRuntime _js;
+    private readonly PlayerProgress _progress = new([], []);
+    private readonly Wardrobe _wardrobe = new(0, [], []);
+    private readonly StickerBook _stickerBook = new([]);
+    private readonly TravelMap _travelMap = new([]);
 
     public ProgressStore(IJSRuntime js)
     {
-        _js = js;
+        _js = (IJSInProcessRuntime)js;
     }
 
-    public async Task<PlayerProgress> LoadAsync()
+    // Also runs when another tab saves something
+    public event Action? Changed;
+
+    public async Task WatchOtherTabsAsync()
     {
-        _progress ??= new PlayerProgress(await ReadAsync(BadgesKey), await ReadAsync(ProblemsKey));
+        try
+        {
+            var module = await _js.InvokeAsync<IJSObjectReference>("import", "./js/storage.js");
+            await module.InvokeVoidAsync("watch", DotNetObjectReference.Create(this));
+        }
+        catch (JSException)
+        {
+            // The game also works without the other tabs
+        }
+    }
+
+    [JSInvokable]
+    public void Reload()
+    {
+        LoadProgress();
+        LoadWardrobe();
+        LoadStickerBook();
+        LoadTravelMap();
+        Changed?.Invoke();
+    }
+
+    public PlayerProgress LoadProgress()
+    {
+        if (TryRead(BadgesKey, out var badges) && TryRead(ProblemsKey, out var problems) && TryRead(SolvedCasesKey, out var cases))
+        {
+            _progress.Restore(badges, problems, cases);
+        }
 
         return _progress;
     }
 
-    public async Task<IReadOnlyList<Badge>> AddJourneyAsync(Journey journey)
+    public Wardrobe LoadWardrobe()
     {
-        var progress = await LoadAsync();
-        var newBadges = progress.AddJourney(journey);
-        await SaveAsync(progress);
+        if (TryRead(CoinsKey, out var savedCoins) && TryRead(OwnedItemsKey, out var owned) && TryRead(UsedItemsKey, out var used))
+        {
+            _ = int.TryParse(savedCoins.FirstOrDefault(), out var coins);
+            _wardrobe.Restore(coins, owned, used);
+        }
+
+        if (LoadStickerBook().IsFull)
+        {
+            _wardrobe.Unlock(ShopCatalog.GoldenSuit);
+        }
+
+        return _wardrobe;
+    }
+
+    public StickerBook LoadStickerBook()
+    {
+        if (TryRead(StickersKey, out var stickers))
+        {
+            _stickerBook.Restore(stickers);
+        }
+
+        return _stickerBook;
+    }
+
+    public TravelMap LoadTravelMap()
+    {
+        if (TryRead(CitiesKey, out var cities))
+        {
+            _travelMap.Restore(cities);
+        }
+
+        return _travelMap;
+    }
+
+    public JourneyReward AddJourney(Journey journey, int gameCoins)
+    {
+        var newBadges = LoadProgress().AddJourney(journey);
+        SaveProgress();
+
+        var openedCity = LoadTravelMap().Add(journey);
+        Write(CitiesKey, _travelMap.SavedStars);
+
+        var coins = LoadWardrobe().AddReward(journey, gameCoins);
+        _wardrobe.AddCoins(newBadges.Sum(badge => badge.Coins));
+        SaveWardrobe();
+
+        return new JourneyReward(newBadges, coins, openedCity);
+    }
+
+    public IReadOnlyList<Badge> AddChecklist(DocumentChecklist checklist)
+    {
+        var newBadges = LoadProgress().AddChecklist(checklist);
+        SaveProgress();
+        AddCoins(newBadges.Sum(badge => badge.Coins));
 
         return newBadges;
     }
 
-    public async Task<IReadOnlyList<Badge>> AddChecklistAsync(DocumentChecklist checklist)
+    public CaseReward AddCase(Investigation investigation)
     {
-        var progress = await LoadAsync();
-        var newBadges = progress.AddChecklist(checklist);
-        await SaveAsync(progress);
+        var coins = LoadProgress().HasSolved(investigation.Case) ? 0 : investigation.Case.Coins;
+        var newBadges = _progress.AddCase(investigation);
+        SaveProgress();
+        AddCoins(coins + newBadges.Sum(badge => badge.Coins));
 
-        return newBadges;
+        return new CaseReward(newBadges, coins);
     }
 
-    public async Task<IReadOnlyList<Badge>> AddCaseAsync(Investigation investigation)
+    public void AddSticker(Sticker sticker, int coins)
     {
-        var progress = await LoadAsync();
-        var newBadges = progress.AddCase(investigation);
-        await SaveAsync(progress);
-
-        return newBadges;
+        LoadStickerBook().Add(sticker);
+        Write(StickersKey, _stickerBook.FoundNames);
+        AddCoins(coins);
     }
 
-    private async Task<string[]> ReadAsync(string key)
+    // Returns false when another tab bought the item or spent the coins first
+    public bool Buy(ShopItem item)
+    {
+        var wardrobe = LoadWardrobe();
+        var canBuy = wardrobe.CanBuy(item);
+
+        if (canBuy)
+        {
+            wardrobe.Buy(item);
+            SaveWardrobe();
+        }
+
+        return canBuy;
+    }
+
+    public void Use(ShopItem item)
+    {
+        LoadWardrobe().Use(item);
+        SaveWardrobe();
+    }
+
+    public void StopUsing(ShopItem item)
+    {
+        LoadWardrobe().StopUsing(item);
+        SaveWardrobe();
+    }
+
+    private void AddCoins(int coins)
+    {
+        LoadWardrobe().AddCoins(coins);
+        SaveWardrobe();
+    }
+
+    private void SaveProgress()
+    {
+        Write(BadgesKey, _progress.BadgeNames);
+        Write(ProblemsKey, _progress.ProblemTitles);
+        Write(SolvedCasesKey, _progress.SolvedCaseTitles);
+    }
+
+    private void SaveWardrobe()
+    {
+        Write(CoinsKey, [_wardrobe.Coins.ToString()]);
+        Write(OwnedItemsKey, _wardrobe.OwnedNames);
+        Write(UsedItemsKey, _wardrobe.UsedNames);
+        Changed?.Invoke();
+    }
+
+    private bool TryRead(string key, out string[] values)
     {
         try
         {
-            var text = await _js.InvokeAsync<string?>("localStorage.getItem", key);
+            values = _js.Invoke<string?>("localStorage.getItem", key)?.Split('\n') ?? [];
 
-            return text?.Split('\n') ?? [];
+            return true;
         }
         catch (JSException)
         {
-            // Some browsers block saving, so the badges last until the page closes
-            return [];
+            // Some browsers block saving, so everything lasts until the page closes
+            values = [];
+
+            return false;
         }
     }
 
-    private async Task SaveAsync(PlayerProgress progress)
+    private void Write(string key, IEnumerable<string> values)
     {
         try
         {
-            await _js.InvokeVoidAsync("localStorage.setItem", BadgesKey, string.Join('\n', progress.BadgeNames));
-            await _js.InvokeVoidAsync("localStorage.setItem", ProblemsKey, string.Join('\n', progress.ProblemTitles));
+            _js.InvokeVoid("localStorage.setItem", key, string.Join('\n', values));
         }
         catch (JSException)
         {
-            // See ReadAsync
+            // See TryRead
         }
     }
 }

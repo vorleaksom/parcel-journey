@@ -1,0 +1,22 @@
+@* Stands on the left side of the street, in the same size as a house *@
+@if (City == DestinationCatalog.Sydney)
+{
+    <path class="opera" d="M20 188q6-62 54-80-2 46-16 80ZM54 188q8-80 62-102-4 58-22 102ZM94 188q6-48 42-62 0 34-12 62Z" />
+    <path class="opera-base" d="M10 186h134v18H10Z" />
+}
+else if (City == DestinationCatalog.Paris)
+{
+    <path class="eiffel" d="M78 24h4q4 90 46 180h-26q-6-30-22-30t-22 30H32q42-90 46-180Z" />
+    <path class="eiffel-floor" d="M66 92h28v6H66ZM55 136h50v7H55Z" />
+}
+else
+{
+    <path class="tokyo-tower" d="M78 20h4l7 72 33 112h-22q-4-36-20-36t-20 36H38L71 92Z" />
+    <path class="tokyo-tower-white" d="M76 40h8l1 14H75ZM72 74h16l1 12H71ZM60 130h40l5 16H55Z" />
+    <rect class="tokyo-tower-floor" x="62" y="102" width="36" height="14" rx="4" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required Destination City { get; set; }
+}

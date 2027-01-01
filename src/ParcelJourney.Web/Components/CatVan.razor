@@ -1,0 +1,21 @@
+<path class="@(Look == ShopCatalog.RedVan ? "vehicle red-van" : "vehicle")" d="M124 124h172V92q0-8 8-8h32q8 0 12 7l18 33q4 6 4 12v44H124Z" />
+@if (Look == ShopCatalog.FlowerVan)
+{
+    @foreach (var (x, y) in Flowers)
+    {
+        <g transform="translate(@x @y)">
+            <path class="van-petals" d="M0-9v18M-8.6-2.8 8.6 2.8M-5.3 7.3 5.3-7.3M5.3 7.3-5.3-7.3M-8.6 2.8 8.6-2.8" />
+            <circle class="gold" r="3.5" />
+        </g>
+    }
+}
+<path class="window" d="M308 96h26l15 28h-41Z" />
+<circle class="wheel" cx="172" cy="184" r="19" /><circle class="wheel" cx="322" cy="184" r="19" />
+<circle class="hub" cx="172" cy="184" r="8" /><circle class="hub" cx="322" cy="184" r="8" />
+
+@code {
+    private static readonly (int X, int Y)[] Flowers = [(144, 146), (184, 142), (222, 158), (258, 142), (336, 148)];
+
+    [Parameter, EditorRequired]
+    public required ShopItem? Look { get; set; }
+}

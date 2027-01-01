@@ -192,7 +192,7 @@ public class JourneyTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All.Where(problem => problem.CausedBy == null)));
+            Assert.That(withHeadphones, Is.EquivalentTo(ProblemCatalog.All.Where(problem => problem.CausedBy == null && problem.OnlyIn == null)));
             Assert.That(withBook, Is.EquivalentTo(withHeadphones.Except([ProblemCatalog.BatteryInside])));
         });
     }

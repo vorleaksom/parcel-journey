@@ -1,3 +1,5 @@
+using ParcelJourney.Core.Destinations;
+
 namespace ParcelJourney.Core;
 
 public static class ProblemCatalog
@@ -6,14 +8,14 @@ public static class ProblemCatalog
     {
         Step = JourneyStep.Flight,
         Title = "Storm over the airport",
-        Description = "The plane cannot take off today. What should the cat do?",
+        Description = "The plane cannot take off today. What should Num Num do?",
         RealLife = "Planes wait when the weather is dangerous. One late flight can also make a parcel miss its next connection.",
         Choices =
         [
             new ProblemChoice
             {
                 Text = "Wait for the storm to pass",
-                Result = "The cat took a nap, and the plane left the next day.",
+                Result = "Num Num took a nap, and the plane left the next day.",
                 DelayDays = 1
             },
             new ProblemChoice
@@ -30,7 +32,7 @@ public static class ProblemCatalog
         Step = JourneyStep.Customs,
         CausedBy = PackingMistake.VagueDescription,
         Title = "Customs check",
-        Description = "The customs officer wants to know what is inside. What should the cat do?",
+        Description = "The customs officer wants to know what is inside. What should Num Num do?",
         RealLife = "Customs uses the invoice to check what is inside and how much it is worth. Wrong or missing information is a common reason for delays, and calling a purchase a gift is a false declaration.",
         Choices =
         [
@@ -62,7 +64,7 @@ public static class ProblemCatalog
         Step = JourneyStep.Delivery,
         CausedBy = PackingMistake.ShortAddress,
         Title = "House number is missing",
-        Description = "The cat found the street, but not the house. What should it do?",
+        Description = "Num Num found the street, but not the house. What should the cat do?",
         RealLife = "An incomplete address is a common reason for a failed delivery. Check the house number and add a phone number, so the courier can reach you.",
         Choices =
         [
@@ -94,14 +96,14 @@ public static class ProblemCatalog
         Step = JourneyStep.ExportHub,
         CausedBy = PackingMistake.ThinBox,
         Title = "The box is damaged",
-        Description = "A corner of the box is open at the export hub. What should the cat do?",
+        Description = "A corner of the box is open at the export hub. What should Num Num do?",
         RealLife = "Parcels are moved and sorted many times on the way. A strong box with padding inside protects the product best.",
         Choices =
         [
             new ProblemChoice
             {
                 Text = "Pack it again in a new box",
-                Result = "The cat used a stronger box and a lot of padding.",
+                Result = "Num Num used a stronger box and a lot of padding.",
                 ExtraCost = 8
             },
             new ProblemChoice
@@ -124,7 +126,7 @@ public static class ProblemCatalog
         Step = JourneyStep.Flight,
         OnlyFor = "headphones",
         Title = "There is a battery inside",
-        Description = "The airline wants to know more about the battery in the headphones. What should the cat do?",
+        Description = "The airline wants to know more about the battery in the headphones. What should Num Num do?",
         RealLife = "Many wireless headphones and phones have a lithium battery. It can catch fire, so airlines and couriers have special rules. Check them before you send one.",
         Choices =
         [
@@ -154,7 +156,7 @@ public static class ProblemCatalog
     {
         Step = JourneyStep.Customs,
         Title = "The price does not match",
-        Description = "The declaration says $50, but the invoice says $150. What should the cat do?",
+        Description = "The declaration says $50, but the invoice says $150. What should Num Num do?",
         RealLife = "Duty and tax are calculated from the value, so customs can compare the declaration with the invoice. Both must show the price that was really paid.",
         Choices =
         [
@@ -185,7 +187,7 @@ public static class ProblemCatalog
     {
         Step = JourneyStep.Customs,
         Title = "A surprise tax bill",
-        Description = "The customer did not know about the import tax, and the parcel has to wait. What should the cat do?",
+        Description = "The customer did not know about the import tax, and the parcel has to wait. What should Num Num do?",
         RealLife = "The price in an online shop does not always include duty and import tax. Some countries do not charge them on low-value parcels, but these limits are changing. Check the limit and who pays before you order.",
         Choices =
         [
@@ -198,13 +200,13 @@ public static class ProblemCatalog
             new ProblemChoice
             {
                 Text = "Pay it for the customer",
-                Result = "The cat paid the tax, and the parcel was released the same day.",
+                Result = "Num Num paid the tax, and the parcel was released the same day.",
                 ExtraCost = 14
             },
             new ProblemChoice
             {
                 Text = "Sit on the bill",
-                Result = "The cat sat on the bill for two days. The tax did not go away.",
+                Result = "Num Num sat on the bill for two days. The tax did not go away.",
                 DelayDays = 2,
                 TrustLost = 10
             }
@@ -215,7 +217,7 @@ public static class ProblemCatalog
     {
         Step = JourneyStep.Delivery,
         Title = "Nobody is home",
-        Description = "The cat rang the bell three times. What should it do?",
+        Description = "Num Num rang the bell three times. What should the cat do?",
         RealLife = "After a missed delivery, the courier usually tries again or takes the parcel to a pick-up point. Some couriers let you choose the day or the place.",
         Choices =
         [
@@ -241,6 +243,70 @@ public static class ProblemCatalog
         ]
     };
 
+    public static readonly Problem StrawPadding = new()
+    {
+        Step = JourneyStep.Customs,
+        OnlyIn = DestinationCatalog.Sydney,
+        Title = "Straw in the box",
+        Description = "The shop used dry straw as padding, and the sniffer dog found it. What should Num Num do?",
+        RealLife = "Australia checks parcels for things that can carry pests and plant diseases. Straw and dried plants are not allowed as padding, so use paper or foam.",
+        Choices =
+        [
+            new ProblemChoice
+            {
+                Text = "Wait while the officers clean the box",
+                Result = "The officers took the straw away, and the parcel could go the next day.",
+                DelayDays = 1
+            },
+            new ProblemChoice
+            {
+                Text = "Ask a customs expert for help",
+                Result = "The expert arranged new paper padding the same day.",
+                ExtraCost = 12
+            },
+            new ProblemChoice
+            {
+                Text = "Say it is a snack for the cat",
+                Result = "Cats don't eat straw, and the officer knew it. There was a fine and a long check.",
+                DelayDays = 3,
+                ExtraCost = 10,
+                TrustLost = 10
+            }
+        ]
+    };
+
+    public static readonly Problem DoorCode = new()
+    {
+        Step = JourneyStep.Delivery,
+        OnlyIn = DestinationCatalog.Paris,
+        Title = "The door needs a code",
+        Description = "Num Num found the right building, but the front door wants a code. What should the cat do?",
+        RealLife = "Many apartment buildings in Paris have a door code. If your building has one, add it to the delivery notes, so the courier can come in.",
+        Choices =
+        [
+            new ProblemChoice
+            {
+                Text = "Ask the customer for the code",
+                Result = "The customer sent the code in the evening, and the door opened the next day.",
+                DelayDays = 1
+            },
+            new ProblemChoice
+            {
+                Text = "Leave it with the baker next door",
+                Result = "The baker kept it safe. Num Num bought a croissant to say thank you.",
+                ExtraCost = 5,
+                TrustLost = 6
+            },
+            new ProblemChoice
+            {
+                Text = "Try every code",
+                Result = "After 212 codes, the door stopped listening. It took two days to get in.",
+                DelayDays = 2,
+                TrustLost = 15
+            }
+        ]
+    };
+
     public static readonly IReadOnlyList<Problem> All =
     [
         FlightDelay,
@@ -250,25 +316,37 @@ public static class ProblemCatalog
         BatteryInside,
         PriceMismatch,
         SurpriseTax,
-        NobodyHome
+        NobodyHome,
+        StrawPadding,
+        DoorCode
     ];
 
-    // Every packing mistake brings its own problem, and there is always one surprise at another step.
-    // A surprise that the player has not met yet comes first.
+    // Every packing mistake brings its own problem, and each city adds its surprises at other steps.
+    // A surprise that the player has not met yet comes first, and the one of the city before all others.
     public static IReadOnlyList<Problem> PickRandom(Random random, Parcel parcel, IReadOnlyCollection<string> metTitles)
     {
-        var fromPacking = All
+        var picked = All
             .Where(problem => problem.CausedBy != null && parcel.Mistakes.Contains(problem.CausedBy.Value))
             .ToList();
         var surprises = All
             .Where(problem => problem.CausedBy == null)
             .Where(problem => problem.OnlyFor == null || problem.OnlyFor == parcel.Contents)
-            .Where(problem => fromPacking.All(other => other.Step != problem.Step))
+            .Where(problem => problem.OnlyIn == null || problem.OnlyIn == parcel.Destination)
             .ToList();
-        var newSurprises = surprises.Where(problem => !metTitles.Contains(problem.Title)).ToList();
-        var candidates = newSurprises.Count > 0 ? newSurprises : surprises;
-        var surprise = candidates[random.Next(candidates.Count)];
 
-        return [.. fromPacking, surprise];
+        for (var number = 0; number < parcel.Destination.SurpriseCount; number++)
+        {
+            var possible = surprises.Where(problem => picked.All(other => other.Step != problem.Step)).ToList();
+            if (possible.Count == 0)
+            {
+                break;
+            }
+
+            var newOnes = possible.Where(problem => !metTitles.Contains(problem.Title)).ToList();
+            var candidates = newOnes.Count > 0 ? newOnes : possible;
+            picked.Add(newOnes.FirstOrDefault(problem => problem.OnlyIn != null) ?? candidates[random.Next(candidates.Count)]);
+        }
+
+        return picked;
     }
 }

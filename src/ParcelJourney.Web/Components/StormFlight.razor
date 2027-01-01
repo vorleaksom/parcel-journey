@@ -1,0 +1,274 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject SoundPlayer Sounds
+@inject PageScroller Scroller
+
+<div class="sorting">
+    <div class="sorting-top">
+        <svg class="sorting-cat" viewBox="80 30 240 215" aria-hidden="true"><CourierHead Mood="Mood" /></svg>
+        <p class="sorting-message" role="status">@Message</p>
+    </div>
+
+    @if (!_isStarted)
+    {
+        <div class="quiz-buttons">
+            <button class="button button-main" type="button" @onclick="StartAsync">Start flying</button>
+            <button class="button button-light" type="button" @onclick="OnFinish">Skip</button>
+        </div>
+    }
+    else if (_isLanded)
+    {
+        <div class="real-life">
+            <h3>In real life</h3>
+            <p>Planes have a weather radar that shows storms, so the pilots can fly around them. The longer way can make a flight a little late.</p>
+        </div>
+        <button class="button button-main" type="button" @onclick="OnFinish">Continue</button>
+    }
+    else
+    {
+        <div class="sky-game">
+            @for (var index = 0; index < Game.Waves.Count; index++)
+            {
+                var number = index;
+
+                @if (!_isCalm || number == Game.PassedCount)
+                {
+                    <div @key="number" class="sky-wave @(number < Game.PassedCount ? "passed" : "")" style="--delay: @GetDelay(number)" aria-hidden="true" @onanimationend="() => PassAsync(number)">
+                        @for (var height = 0; height < SkyCatalog.HeightCount; height++)
+                        {
+                            <span>
+                                @if (Game.Waves[number][height] == SkyThing.Storm)
+                                {
+                                    @("⛈️")
+                                }
+                                else if (Game.Waves[number][height] == SkyThing.Coin && !IsCaught(number, height))
+                                {
+                                    <span class="coin-icon"></span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+            }
+            <div class="sky-plane" style="--height: @Game.Height" aria-hidden="true">
+                <svg viewBox="80 8 345 190" class="@(_stormCount > 0 ? "hit" : "")" @key="_stormCount"><CatPlane Mood="Mood" /></svg>
+            </div>
+            <div class="sky-heights">
+                @for (var height = 0; height < SkyCatalog.HeightCount; height++)
+                {
+                    var chosen = height;
+
+                    <button type="button" aria-label="@HeightNames[chosen]" @onclick="() => ChooseAsync(chosen)"></button>
+                }
+            </div>
+        </div>
+        <p class="hint"><span class="coin-icon" aria-hidden="true"></span> @Game.Coins. Tap high, in the middle or low in the sky.
+            @if (!_isCalm)
+            {
+                <span class="key-hint">The ↑ and ↓ keys work too.</span>
+            }
+        </p>
+    }
+</div>
+
+@code {
+    private const double FirstGap = 1.5;
+    private const double ShorterEachTime = 0.05;
+
+    private static readonly string[] HeightNames = ["Fly high", "Fly in the middle", "Fly low"];
+
+    private static readonly TimeSpan LandingTime = TimeSpan.FromMilliseconds(900);
+
+    private readonly List<int> _passedHeights = [];
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<StormFlight>? _self;
+    private SkyThing? _last;
+    private int _stormCount;
+    private bool _isStarting;
+    private bool _isStarted;
+    private bool _isLanded;
+
+    // With reduced motion nothing moves by itself: each tap passes one wave
+    private bool _isCalm;
+
+    [Parameter, EditorRequired]
+    public required FlyingGame Game { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnFinish { get; set; }
+
+    private CatMood Mood
+    {
+        get
+        {
+            if (_isLanded)
+            {
+                return Game.Coins > 0 ? CatMood.Happy : CatMood.Relieved;
+            }
+
+            return _last switch
+            {
+                null => CatMood.Waiting,
+                SkyThing.Storm => CatMood.Oops,
+                _ => CatMood.Happy
+            };
+        }
+    }
+
+    private string Message
+    {
+        get
+        {
+            if (!_isStarted)
+            {
+                return "Clouds ahead! Catch the coins and stay away from the storms. A storm blows one coin away.";
+            }
+
+            if (_isLanded)
+            {
+                return GetFinalMessage();
+            }
+
+            var comment = _last switch
+            {
+                SkyThing.Coin => "Got it!",
+                SkyThing.Storm => "Brrr! My fur is wet.",
+                SkyThing.Nothing => "Phew, that was close.",
+                _ => "Hold on to your whiskers!"
+            };
+
+            return _isCalm && !Game.IsFinished ? $"{comment} Next: {GetNextWave()}." : comment;
+        }
+    }
+
+    [JSInvokable]
+    public void Move(int step)
+    {
+        Game.MoveTo(Game.Height + step);
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module != null)
+        {
+            await _module.InvokeVoidAsync("stop");
+            await _module.DisposeAsync();
+        }
+
+        _self?.Dispose();
+    }
+
+    private string GetFinalMessage()
+    {
+        var coins = Game.Coins == 1 ? "1 coin" : $"{Game.Coins} coins";
+
+        return Game.Coins switch
+        {
+            0 => "No coins, but we are still in the air. I call that a good flight.",
+            >= 6 => $"{coins}! I am the best pilot with a tail.",
+            _ => $"{coins} from the clouds. Not bad for a cat!"
+        };
+    }
+
+    private string GetNextWave()
+    {
+        var things = Game.Waves[Game.PassedCount].Select((thing, height) => thing switch
+        {
+            SkyThing.Storm => $"storm {GetPlace(height)}",
+            SkyThing.Coin => $"coin {GetPlace(height)}",
+            _ => null
+        });
+
+        return string.Join(", ", things.Where(text => text != null));
+    }
+
+    private static string GetPlace(int height)
+    {
+        return height switch
+        {
+            0 => "high",
+            1 => "in the middle",
+            _ => "low"
+        };
+    }
+
+    // The waves come faster and faster
+    private static string GetDelay(int number)
+    {
+        var seconds = number * FirstGap - ShorterEachTime * number * (number - 1) / 2;
+
+        return FormattableString.Invariant($"{seconds:0.00}s");
+    }
+
+    private bool IsCaught(int number, int height)
+    {
+        return number < _passedHeights.Count && _passedHeights[number] == height;
+    }
+
+    private async Task StartAsync()
+    {
+        // A double tap must not start the controls twice
+        if (_isStarting)
+        {
+            return;
+        }
+
+        _isStarting = true;
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/flying.js");
+        _isCalm = await _module.InvokeAsync<bool>("isCalm");
+
+        if (!_isCalm)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await _module.InvokeVoidAsync("start", _self);
+        }
+
+        _isStarted = true;
+
+        // Blazor draws the sky only after this pause
+        StateHasChanged();
+        await Task.Yield();
+        await Scroller.ShowAsync(".sorting");
+    }
+
+    private async Task ChooseAsync(int height)
+    {
+        Game.MoveTo(height);
+
+        if (_isCalm)
+        {
+            await PassAsync(Game.PassedCount);
+        }
+    }
+
+    // Runs when a wave reaches the plane, and again when it leaves the sky
+    private async Task PassAsync(int number)
+    {
+        if (Game.IsFinished || number != Game.PassedCount)
+        {
+            return;
+        }
+
+        _passedHeights.Add(Game.Height);
+        _last = Game.Pass();
+
+        if (_last == SkyThing.Storm)
+        {
+            _stormCount++;
+        }
+
+        if (_last != SkyThing.Nothing)
+        {
+            await Sounds.PlayAsync(_last == SkyThing.Coin ? Sound.Coin : Sound.Wrong);
+        }
+
+        if (Game.IsFinished)
+        {
+            StateHasChanged();
+            await Task.Delay(LandingTime);
+            _isLanded = true;
+        }
+    }
+}

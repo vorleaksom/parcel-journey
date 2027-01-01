@@ -1,0 +1,66 @@
+@* Hats and scarves use the same coordinates as CatHead *@
+@if (Item == ShopCatalog.Flower)
+{
+    <g class="petals">
+        <circle cx="272" cy="62" r="15" /><circle cx="294" cy="78" r="15" /><circle cx="286" cy="104" r="15" />
+        <circle cx="258" cy="104" r="15" /><circle cx="250" cy="78" r="15" />
+    </g>
+    <circle class="gold" cx="272" cy="85" r="13" />
+}
+else if (Item == ShopCatalog.Beanie)
+{
+    <path class="wool" d="M128 94q2-66 72-66t72 66q-72-26-144 0Z" />
+    <path class="wool-band" d="M122 104q-4-12 4-20 74-30 148 0 8 8 4 20-78-32-156 0Z" />
+    <circle class="wool-band" cx="200" cy="26" r="14" />
+}
+else if (Item == ShopCatalog.Crown)
+{
+    <path class="gold" d="M146 86 136 28l36 26 28-38 28 38 36-26-10 58q-54-18-108 0Z" />
+    <circle class="gem" cx="200" cy="60" r="8" /><circle class="gem" cx="166" cy="66" r="6" /><circle class="gem" cx="234" cy="66" r="6" />
+}
+else if (Item == ShopCatalog.BlueCap)
+{
+    <path class="blue-cap" d="M130 100q-2-68 70-68t70 68q-70-26-140 0Z" />
+    <path class="blue-cap-brim" d="M196 82q76-4 112 26-56-10-116-4Z" />
+    <circle class="blue-cap-brim" cx="200" cy="32" r="7" />
+}
+else if (Item == ShopCatalog.PilotHat)
+{
+    <path class="pilot-top" d="M112 62q88-54 176 0l-20 26q-68-22-136 0Z" />
+    <path class="pilot-band" d="M132 86q68-22 136 0l-2 16q-66-20-132 0Z" />
+    <path class="pilot-visor" d="M140 100q60-18 120 0-60 20-120 0Z" />
+    <path class="gold" d="M200 50l8 12 24-4-20 16h-24l-20-16 24 4Z" />
+}
+else if (Item == ShopCatalog.Glasses)
+{
+    <circle class="glasses" cx="158" cy="147" r="34" /><circle class="glasses" cx="242" cy="147" r="34" />
+    <path class="glasses" d="M192 144q8-6 16 0M124 142l-22-8M276 142l22-8" />
+}
+else if (Item == ShopCatalog.BellCollar)
+{
+    <path class="collar" d="M136 222q64 34 128 0" />
+    <circle class="gold" cx="200" cy="250" r="14" />
+    <path class="bell-slot" d="M200 250v12M192 250h16" />
+}
+else if (Item == ShopCatalog.BowTie)
+{
+    <path class="bow-tie" d="m200 244-44-22q-8 22 0 44ZM200 244l44-22q8 22 0 44Z" />
+    <circle class="bow-knot" cx="200" cy="244" r="11" />
+}
+else if (Item == ShopCatalog.Krama)
+{
+    <path class="krama" d="m226 246 34-10 16 62-34 8Z" />
+    <path class="krama-check" d="m240 244 16 56M250 240l16 56" />
+    <path class="krama" d="M130 216q70 36 140 0l8 26q-78 42-156 0Z" />
+    <path class="krama-check" d="M128 226q72 38 144 0M126 236q74 40 148 0" />
+}
+else if (Item == ShopCatalog.Cape)
+{
+    <path class="cape" d="M132 218q68 36 136 0l6 20q-74 38-148 0Z" />
+    <path class="gold" d="m200 228 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required ShopItem? Item { get; set; }
+}

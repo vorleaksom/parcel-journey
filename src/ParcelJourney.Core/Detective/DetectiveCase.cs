@@ -4,6 +4,9 @@ public class DetectiveCase
 {
     public required string Title { get; init; }
 
+    // Harder cases give more
+    public required int Coins { get; init; }
+
     public required string Story { get; init; }
 
     public required string SetupSql { get; init; }

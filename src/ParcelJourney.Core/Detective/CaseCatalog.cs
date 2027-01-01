@@ -17,6 +17,7 @@ public static class CaseCatalog
     public static readonly DetectiveCase MissingParcel = new()
     {
         Title = "The missing parcel",
+        Coins = 15,
         Story = "Parcel 42 left Phnom Penh, but it never arrived in Tokyo. The customer is sad, and four cats look very innocent.",
         SetupSql = """
             CREATE TABLE parcels (id INTEGER, item TEXT, destination TEXT, status TEXT);
@@ -118,6 +119,7 @@ public static class CaseCatalog
     public static readonly DetectiveCase WrongHouse = new()
     {
         Title = "The wrong house",
+        Coins = 25,
         Story = "Miso in Tokyo ordered warm slippers, but the box had a trumpet inside. Now nobody on the street can sleep, and four couriers say it was not them.",
         SetupSql = """
             CREATE TABLE parcels (id INTEGER, item TEXT, customer TEXT, address INTEGER);

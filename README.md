@@ -1,6 +1,6 @@
 # Parcel Journey
 
-Ever wondered why your parcel is late? This small game explains it: help the cat deliver a parcel from Phnom Penh to Tokyo and solve the problems on the way.
+Ever wondered why your parcel is late? This small game explains it: help Num Num the cat deliver parcels from Phnom Penh to Tokyo, Sydney and Paris, and solve the problems on the way.
 
 **Try it:** https://vorleaksom.github.io/parcel-journey/
 
@@ -9,10 +9,15 @@ Ever wondered why your parcel is late? This small game explains it: help the cat
 - Choose what to send, how to pack it, and Standard or Express delivery.
 - The parcel moves through six steps: order, pick-up, export hub, flight, customs and delivery.
 - Each packing mistake brings its own problem: a thin box gets damaged, a vague description is stopped at customs, and a short address makes the delivery fail.
-- Every journey also has one surprise, such as a storm or a tax bill. Some depend on the item: only headphones have a battery.
+- Every journey also has at least one surprise, such as a storm or a tax bill. Some depend on the item: only headphones have a battery.
+- At the export hub, sort the parcels on the belt by country before they fall off. The belt gets faster, and you can skip it.
+- During the flight, move the plane to catch coins and stay away from the storms.
 - After each choice, a short tip explains what happens in real life.
 - Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars, and you can copy it to challenge a friend.
-- Six badges give you a reason to play again, such as meeting all eight problems.
+- A world map shows where Num Num can fly. Good deliveries open new cities, each with its own problem, sticker and customs fact.
+- Every journey hides one surprise box. Tap it before Num Num moves on, and collect all eight stickers to get a golden suit that coins cannot buy.
+- Dress Num Num for the journey. Three items are free, and stars, both small games, surprise boxes, solved cases and badges earn coins for the others, such as glasses, a pilot hat or a superhero cape.
+- Six badges give you a reason to play again, such as meeting all ten problems.
 
 ## Solve a case
 
@@ -32,7 +37,7 @@ A short introduction to customs, told as the trip of one parcel in five pictures
 
 The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
 
-The game uses made-up data. There is no server: the C# code runs in the browser, and so does the small SQLite database for the cases. Your badges are saved only in your own browser.
+The game uses made-up data. There is no server: the C# code runs in the browser, and so does the small SQLite database for the cases. Your badges, stickers and coins are saved only in your own browser.
 
 The game has a light and a dark theme. It follows your computer until you choose one with the button in the menu.
 

@@ -9,6 +9,7 @@ public enum Sound
     Stamp,
     Problem,
     Right,
+    Coin,
     Wrong,
     Delivered,
     Meow

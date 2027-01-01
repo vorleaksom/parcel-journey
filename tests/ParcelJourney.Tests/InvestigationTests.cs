@@ -110,7 +110,10 @@ public class InvestigationTests
         }
 
         Assert.That(investigation.Accuse(detectiveCase.Suspects.Single(suspect => suspect.IsGuilty)), Is.True);
-        Assert.That(new PlayerProgress([], []).AddCase(investigation), Is.EqualTo(new[] { BadgeCatalog.ParcelDetective }));
+
+        var progress = new PlayerProgress([], []);
+        Assert.That(progress.AddCase(investigation), Is.EqualTo(new[] { BadgeCatalog.ParcelDetective }));
+        Assert.That(progress.HasSolved(detectiveCase), Is.True);
     }
 
     [Test]

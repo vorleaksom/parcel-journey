@@ -1,0 +1,124 @@
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject AchievementFeed Feed
+@inject ProgressStore Store
+@inject SoundPlayer Sounds
+@inject IJSRuntime JS
+
+<div class="badge-news" role="status">
+    @if (_badge != null)
+    {
+        <p @key="_badge">
+            <span class="badge-news-icon" aria-hidden="true">@_badge.Icon</span>
+            <span>New badge: <strong>@_badge.Name</strong></span>
+            <span class="badge-news-coins"><span class="coin-icon" aria-hidden="true"></span> +@_badge.Coins coins</span>
+        </p>
+    }
+</div>
+
+<dialog class="map-dialog suit-party" aria-labelledby="party-title" @ref="_dialog">
+    @if (_isPrizeShown)
+    {
+        <div class="confetti" aria-hidden="true">
+            @for (var index = 0; index < ConfettiCount; index++)
+            {
+                <span style="--left: @(index * 37 % 100)%; --wait: @(index % 7 * 180)ms; --turn: @(index % 2 == 0 ? 400 : -500)deg"></span>
+            }
+        </div>
+        <form class="map-card" method="dialog">
+            <h2 id="party-title">The golden courier suit!</h2>
+            <CascadingValue Value="Store.LoadWardrobe()">
+                <svg class="party-cat" viewBox="70 20 260 330" aria-hidden="true">
+                    <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                    <CourierSuit Preview="ShopCatalog.GoldenSuit" />
+                    <CourierHead Mood="CatMood.Happy" />
+                </svg>
+            </CascadingValue>
+            <p>You found all @StickerCatalog.All.Count stickers! Coins can't buy this suit. Only the best couriers wear it.</p>
+            <button class="button button-main">Yay!</button>
+        </form>
+    }
+</dialog>
+
+@code {
+    private const int ConfettiCount = 28;
+
+    // The coins fly first
+    private static readonly TimeSpan StartTime = TimeSpan.FromSeconds(1.9);
+    private static readonly TimeSpan BadgeTime = TimeSpan.FromSeconds(3.2);
+
+    private ElementReference _dialog;
+    private Badge? _badge;
+    private bool _isPrizeShown;
+    private bool _isBusy;
+
+    protected override void OnInitialized()
+    {
+        Feed.Added += Start;
+    }
+
+    public void Dispose()
+    {
+        Feed.Added -= Start;
+    }
+
+    private void Start()
+    {
+        if (!_isBusy)
+        {
+            _isBusy = true;
+            _ = InvokeAsync(ShowAllAsync);
+        }
+    }
+
+    private async Task ShowAllAsync()
+    {
+        await Task.Delay(StartTime);
+
+        while (true)
+        {
+            if (Feed.TakePrize() != null)
+            {
+                await ShowPrizeAsync();
+            }
+            else if (Feed.TakeBadge() is { } badge)
+            {
+                await ShowBadgeAsync(badge);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        _isBusy = false;
+    }
+
+    private async Task ShowBadgeAsync(Badge badge)
+    {
+        _badge = badge;
+        StateHasChanged();
+        await Sounds.PlayAsync(Sound.Right);
+        await Task.Delay(BadgeTime);
+
+        _badge = null;
+        StateHasChanged();
+    }
+
+    private async Task ShowPrizeAsync()
+    {
+        _isPrizeShown = true;
+        StateHasChanged();
+
+        // Blazor draws the party only after this pause
+        await Task.Yield();
+        await Sounds.PlayAsync(Sound.Delivered);
+
+        var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dialog.js");
+        await module.InvokeVoidAsync("openUntilClosed", _dialog);
+        await module.DisposeAsync();
+
+        _isPrizeShown = false;
+        StateHasChanged();
+    }
+}

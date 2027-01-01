@@ -1,0 +1,32 @@
+@page "/shop"
+@implements IDisposable
+@inject ProgressStore Store
+
+<div class="title-row route">
+    <h1>Num&nbsp;Num's shop</h1>
+    <CoinCount HasShopButton="false" />
+</div>
+
+@if (_wardrobe != null && _stickerBook != null)
+{
+    <CascadingValue Value="_wardrobe">
+        <CatShop Wardrobe="_wardrobe" StickerBook="_stickerBook" />
+    </CascadingValue>
+}
+
+@code {
+    private Wardrobe? _wardrobe;
+    private StickerBook? _stickerBook;
+
+    protected override void OnInitialized()
+    {
+        _wardrobe = Store.LoadWardrobe();
+        _stickerBook = Store.LoadStickerBook();
+        Store.Changed += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Store.Changed -= StateHasChanged;
+    }
+}

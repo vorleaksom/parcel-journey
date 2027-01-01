@@ -3,7 +3,6 @@ namespace ParcelJourney.Core;
 public class Journey
 {
     public const string FromCity = "Phnom Penh";
-    public const string ToCity = "Tokyo";
 
     private const int ThreeStarHappiness = 73;
     private const int TwoStarHappiness = 40;
@@ -21,6 +20,11 @@ public class Journey
     }
 
     public Parcel Parcel { get; }
+
+    public string ToCity
+    {
+        get { return Parcel.Destination.City; }
+    }
 
     public IReadOnlyList<Problem> Problems
     {
@@ -126,12 +130,12 @@ public class Journey
     {
         return step switch
         {
-            JourneyStep.OrderPlaced => $"Order placed. The cat is packing the {Parcel.Contents}.",
-            JourneyStep.PickedUp => $"The cat picked up the parcel in {FromCity}.",
+            JourneyStep.OrderPlaced => $"Order placed. Num Num is packing the {Parcel.Contents}.",
+            JourneyStep.PickedUp => $"Num Num picked up the parcel in {FromCity}.",
             JourneyStep.ExportHub => "The parcel is sorted at the export hub, and Cambodian customs gets its details.",
             JourneyStep.Flight => $"The parcel is ready to fly to {ToCity}.",
             JourneyStep.Customs => $"The parcel arrived at customs in {ToCity}.",
-            JourneyStep.Delivery => "The cat is out for delivery.",
+            JourneyStep.Delivery => "Num Num is out for delivery.",
             _ => throw new ArgumentOutOfRangeException(nameof(step), step, null)
         };
     }

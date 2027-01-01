@@ -1,0 +1,24 @@
+@* This part covers the body, so it comes right after it *@
+@if (Item == ShopCatalog.GoldenSuit)
+{
+    <path class="suit" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+    <path class="suit-shirt" d="M166 212q34-10 68 0l-34 62Z" />
+    <path class="suit-fold" d="m166 212-20 12 20 20-8 8 42 40v-18ZM234 212l20 12-20 20 8 8-42 40v-18Z" />
+    <path class="suit-line" d="M200 292v58" />
+    <circle class="suit-button" cx="212" cy="304" r="5" /><circle class="suit-button" cx="212" cy="328" r="5" />
+    <path class="suit-line" d="M236 288h32" />
+}
+
+@code {
+    private ShopItem? Item
+    {
+        get { return Preview ?? Wardrobe?.GetUsed(ShopPlace.Body); }
+    }
+
+    // The shop shows items that the cat does not use yet
+    [Parameter]
+    public ShopItem? Preview { get; set; }
+
+    [CascadingParameter]
+    public Wardrobe? Wardrobe { get; set; }
+}

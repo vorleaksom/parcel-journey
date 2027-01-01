@@ -39,6 +39,18 @@ else if (Problem == ProblemCatalog.NobodyHome)
         <path class="bell-wave" d="M372 158q-10 10 0 20M362 150q-18 18 0 36" />
     </g>
 }
+else if (Problem == ProblemCatalog.StrawPadding)
+{
+    <path class="straw" d="M206 152l-16-26M214 150l-6-32M224 150l4-36M234 150l-8-26M244 150l10-34M254 150l-2-28M264 150l16-30M272 152l20-18M198 160l-18-6M282 160l18-8" />
+}
+else if (Problem == ProblemCatalog.DoorCode)
+{
+    <g class="battery">
+        <rect class="keypad" x="372" y="10" width="62" height="82" rx="9" />
+        <rect class="keypad-screen" x="381" y="18" width="44" height="14" rx="3" />
+        <path class="keypad-keys" d="M388 44h0M403 44h0M418 44h0M388 60h0M403 60h0M418 60h0M388 76h0M403 76h0M418 76h0" />
+    </g>
+}
 
 @code {
     // Razor keeps the text tag for itself, so the SVG text is added as markup

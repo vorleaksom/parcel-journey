@@ -1,3 +1,5 @@
+using ParcelJourney.Core.Destinations;
+
 namespace ParcelJourney.Core;
 
 public class Problem
@@ -6,6 +8,9 @@ public class Problem
 
     // Empty when the problem can happen with every item
     public string? OnlyFor { get; init; }
+
+    // Empty when the problem can happen in every city
+    public Destination? OnlyIn { get; init; }
 
     // Empty when the problem has nothing to do with the packing
     public PackingMistake? CausedBy { get; init; }

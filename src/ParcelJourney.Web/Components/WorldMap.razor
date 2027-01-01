@@ -1,0 +1,185 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject SoundPlayer Sounds
+
+<dialog class="map-dialog" aria-labelledby="map-title" @ref="_dialog">
+    <form class="map-card" method="dialog">
+        <h2 id="map-title">Where should Num&nbsp;Num go?</h2>
+        <div class="map-row">
+            <div class="map">
+                <svg viewBox="0 0 @MapWidth @MapHeight" aria-hidden="true">
+                    <MapLand />
+                    <path class="map-cloud" d="M60 120q-26 0-26-20t24-20q6-26 34-24 22 2 28 20 26-2 26 22t-24 22Z" />
+                    <path class="map-cloud late" d="M330 400q-20 0-20-16t19-16q5-20 27-19 17 2 22 16 21-2 21 17t-19 18Z" />
+                    <path class="map-route" d="@Route" />
+                    <g class="map-plane" style="offset-path: path('@Route')" @key="Selected">
+                        <path d="M20 0q0-4-6-4H4L-6-20h-6l5 16h-8l-5-6h-5l3 10-3 10h5l5-6h8l-5 16h6L4 4h10q6 0 6-4Z" />
+                    </g>
+                    <g class="map-cat">
+                        <g transform="translate(-58 280) scale(0.72)">
+                            <g class="@CatClass" @key="_taps">
+                                <CourierCape />
+                                <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                                <CourierSuit />
+                                <CourierHead Mood="_mood" />
+                            </g>
+                        </g>
+                    </g>
+                </svg>
+                <span class="map-home" style="@GetPosition(HomeLatitude, HomeLongitude)">@Journey.FromCity</span>
+                @for (var index = 0; index < DestinationCatalog.All.Count; index++)
+                {
+                    var city = DestinationCatalog.All[index];
+                    var isOpen = Map.IsOpen(city);
+                    var isAsked = city == _closedCity;
+
+                    <button class="map-city @(isOpen ? "" : "closed") @(city.Latitude < 0 ? "name-beside" : "") @(isAsked ? "asked" : "")" style="@GetPosition(city.Latitude, city.Longitude); --wait: @(index * 150 + 200)ms" type="button" aria-pressed="@(city == Selected ? "true" : "false")" aria-label="@GetLabel(city)" @onclick="() => ChooseAsync(city)">
+                        <span class="map-pin" aria-hidden="true" @key="isAsked ? _taps : 0">@(isOpen ? city.Country.Icon : "🔒")</span>
+                        <span class="map-name">@city.City</span>
+                    </button>
+                }
+            </div>
+            <div class="map-info" role="status">
+                <h3>@Shown.City, @Shown.Country.Name</h3>
+                @if (Map.IsOpen(Shown))
+                {
+                    @if (Map.GetStars(Shown) > 0)
+                    {
+                        <p class="map-stars" role="img" aria-label="Your best: @Map.GetStars(Shown) of 3 stars">
+                            @for (var star = 1; star <= 3; star++)
+                            {
+                                <span class="@(star <= Map.GetStars(Shown) ? "star full" : "star")" aria-hidden="true">★</span>
+                            }
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="map-new">No delivery here yet</p>
+                    }
+                    @if (Shown.SurpriseCount > 1)
+                    {
+                        <p><strong>Harder:</strong> Expect at least @Shown.SurpriseCount problems on the way.</p>
+                    }
+                    <p><strong>Good to know:</strong> @Shown.GoodToKnow</p>
+                }
+                else
+                {
+                    <p>🔒 Get @TravelMap.StarsToOpenNext stars in @Map.GetPrevious(Shown)?.City to open this city.</p>
+                }
+            </div>
+        </div>
+        <div class="quiz-buttons">
+            <button class="button button-main">@(_closedCity == null ? $"Go to {Selected.City}" : "Back to Num Num")</button>
+        </div>
+        <button class="map-close" aria-label="Close the map">✕</button>
+    </form>
+</dialog>
+
+@code {
+    // The part of the world that MapLand shows
+    private const double West = -18;
+    private const double East = 172;
+    private const double North = 64;
+    private const double South = -49;
+    private const int MapWidth = 800;
+    private const int MapHeight = 476;
+
+    private const double HomeLatitude = 11.56;
+    private const double HomeLongitude = 104.92;
+
+    private ElementReference _dialog;
+    private IJSObjectReference? _module;
+    private Destination? _closedCity;
+
+    // The cat and the lock move again after each tap
+    private int _taps;
+    private CatMood _mood = CatMood.Waiting;
+
+    [Parameter, EditorRequired]
+    public required TravelMap Map { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Destination Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<Destination> SelectedChanged { get; set; }
+
+    // A closed city shows how to open it, but the parcel does not go there
+    private Destination Shown
+    {
+        get { return _closedCity ?? Selected; }
+    }
+
+    private string CatClass
+    {
+        get
+        {
+            return _mood switch
+            {
+                CatMood.Happy => "cat-jump",
+                CatMood.Worried => "cat-shake",
+                _ => ""
+            };
+        }
+    }
+
+    // A curve from home to the city, like the line of a real flight on a map
+    private string Route
+    {
+        get
+        {
+            var (fromX, fromY) = GetPoint(HomeLatitude, HomeLongitude);
+            var (toX, toY) = GetPoint(Selected.Latitude, Selected.Longitude);
+            var middleX = (fromX + toX) / 2;
+            var middleY = (fromY + toY) / 2 - 70;
+
+            return FormattableString.Invariant($"M{fromX:0} {fromY:0}Q{middleX:0} {middleY:0} {toX:0} {toY:0}");
+        }
+    }
+
+    // A closed city shows at once how to open it
+    public async Task OpenAsync(Destination? closedCity = null)
+    {
+        _closedCity = closedCity;
+        _mood = closedCity == null ? CatMood.Waiting : CatMood.Worried;
+        StateHasChanged();
+
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/dialog.js");
+        await _module.InvokeVoidAsync("open", _dialog);
+    }
+
+    private static (double X, double Y) GetPoint(double latitude, double longitude)
+    {
+        return ((longitude - West) / (East - West) * MapWidth, (North - latitude) / (North - South) * MapHeight);
+    }
+
+    private static string GetPosition(double latitude, double longitude)
+    {
+        var (x, y) = GetPoint(latitude, longitude);
+
+        return FormattableString.Invariant($"left: {x / MapWidth * 100:0.0}%; top: {y / MapHeight * 100:0.0}%");
+    }
+
+    private string GetLabel(Destination city)
+    {
+        return Map.IsOpen(city) ? $"Send the parcel to {city.City}" : $"{city.City} is closed, show how to open it";
+    }
+
+    private async Task ChooseAsync(Destination city)
+    {
+        _taps++;
+        _mood = Map.IsOpen(city) ? CatMood.Happy : CatMood.Worried;
+
+        if (Map.IsOpen(city))
+        {
+            _closedCity = null;
+            await SelectedChanged.InvokeAsync(city);
+        }
+        else
+        {
+            _closedCity = city;
+        }
+
+        await Sounds.PlayAsync(Sound.Click);
+    }
+}

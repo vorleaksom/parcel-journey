@@ -1,0 +1,59 @@
+<div class="stickers">
+    <h2>Stickers <small>@Book.FoundNames.Count of @StickerCatalog.All.Count</small></h2>
+    <ul>
+        @foreach (var sticker in StickerCatalog.All)
+        {
+            var isFound = Book.Has(sticker);
+
+            <li>
+                <button class="@(isFound ? "earned" : "locked")" type="button" aria-pressed="@(sticker == _selected ? "true" : "false")" @onclick="() => Select(sticker)">
+                    <span class="badge-icon" aria-hidden="true">@(isFound ? sticker.Icon : "?")</span>
+                    <strong>@(isFound ? sticker.Name : "Not found")</strong>
+                </button>
+            </li>
+        }
+    </ul>
+    <p class="hint" role="status">@Details</p>
+</div>
+
+@code {
+    private Sticker? _selected;
+
+    [Parameter, EditorRequired]
+    public required StickerBook Book { get; set; }
+
+    private string Details
+    {
+        get
+        {
+            if (_selected == null)
+            {
+                return Book.IsFull
+                    ? $"You found them all, and Num Num got the golden suit! The boxes still hide {CoinCalculator.MinSurpriseCoins} to {CoinCalculator.MaxSurpriseCoins} coins."
+                    : $"Every journey hides one surprise box 🎁. Tap it before Num Num moves on, and get a sticker and {CoinCalculator.MinSurpriseCoins} to {CoinCalculator.MaxSurpriseCoins} coins. Find all {StickerCatalog.All.Count} to get the golden suit.";
+            }
+
+            return Book.Has(_selected)
+                ? $"{_selected.Name}: {_selected.Comment}"
+                : $"This one hides {GetPlace(_selected)}.";
+        }
+    }
+
+    private static string GetPlace(Sticker sticker)
+    {
+        return sticker.Step switch
+        {
+            JourneyStep.OrderPlaced => "where Num Num packs the order",
+            JourneyStep.PickedUp => "on the road to the export hub",
+            JourneyStep.ExportHub => "at the export hub",
+            JourneyStep.Flight => "in the sky",
+            JourneyStep.Customs => "at customs",
+            _ => sticker.City == null ? "near the customer's house" : $"near the customer's house in {sticker.City.City}"
+        };
+    }
+
+    private void Select(Sticker sticker)
+    {
+        _selected = _selected == sticker ? null : sticker;
+    }
+}

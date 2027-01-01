@@ -1,0 +1,22 @@
+@if (Surprise.IsOpen)
+{
+    <span class="surprise @PlaceClass found" aria-hidden="true">@Surprise.Sticker.Icon</span>
+}
+else
+{
+    <button class="surprise @PlaceClass" type="button" aria-label="Open the surprise box" @onclick="OnOpen"><span aria-hidden="true">🎁</span></button>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required Surprise Surprise { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnOpen { get; set; }
+
+    // Each scene has its own free place for the box, see app.css
+    private string PlaceClass
+    {
+        get { return $"at-{Surprise.Sticker.Step.ToString().ToLowerInvariant()}"; }
+    }
+}

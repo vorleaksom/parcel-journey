@@ -1,5 +1,6 @@
 @inject SoundPlayer Sounds
 @inject ProgressStore Store
+@inject AchievementFeed Achievements
 
 <section class="card documents">
     <h2>Which documents does it need?</h2>
@@ -15,10 +16,10 @@
         </div>
         @foreach (var badge in _newBadges)
         {
-            <p class="new-badge" role="status">New badge: @badge.Icon @badge.Name</p>
+            <p class="new-badge" role="status">New badge: @badge.Icon @badge.Name <span class="coin-icon" aria-hidden="true"></span> +@badge.Coins coins for Num Num's shop</p>
         }
         <div class="quiz-buttons">
-            <a class="button button-main" href="">Deliver a parcel with the cat</a>
+            <a class="button button-main" href="">Deliver a parcel with Num Num</a>
             <button class="button button-light" type="button" @onclick="Restart">Try again</button>
         </div>
     }
@@ -62,7 +63,7 @@
                 </div>
             </div>
             <div class="quiz-buttons">
-                <button class="button button-main" type="button" @onclick="MoveNextAsync">@(_checklist.Number == _checklist.Total ? "See my result" : "Next shipment")</button>
+                <button class="button button-main" type="button" @onclick="MoveNext">@(_checklist.Number == _checklist.Total ? "See my result" : "Next shipment")</button>
             </div>
         }
         else
@@ -97,13 +98,14 @@
         await Sounds.PlayAsync(IsPerfect ? Sound.Stamp : Sound.Wrong);
     }
 
-    private async Task MoveNextAsync()
+    private void MoveNext()
     {
         _checklist.MoveNext();
 
         if (_checklist.IsFinished)
         {
-            _newBadges = await Store.AddChecklistAsync(_checklist);
+            _newBadges = Store.AddChecklist(_checklist);
+            Achievements.Add(_newBadges);
         }
     }
 

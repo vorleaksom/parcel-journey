@@ -12,6 +12,23 @@
     <h2>@Title</h2>
     <p>@Summary</p>
     <p class="hint">@PackingNote</p>
+    @if (Sorting is { IsFinished: true })
+    {
+        <p class="hint">You sorted @Sorting.Score of @Sorting.Total parcels at the export hub.</p>
+    }
+    @if (Flight is { IsFinished: true })
+    {
+        <p class="hint">You brought @Flight.Coins of @Flight.Waves.Count(wave => wave.Contains(SkyThing.Coin)) coins from the clouds.</p>
+    }
+    <p class="coin-line"><span class="coin-icon" aria-hidden="true"></span> <strong>+@(EarnedCoins + BadgeCoins) coins</strong>@BadgeText, you have @TotalCoins now. <a href="shop">Open Num Num's shop</a></p>
+    @if (OpenedCity != null)
+    {
+        <p class="big-news"><span aria-hidden="true">@OpenedCity.Country.Icon</span> New city! Num Num can now fly to @OpenedCity.City. <button type="button" @onclick="OnOpenMap">See it on the map</button></p>
+    }
+    @if (HasNewSuit)
+    {
+        <p class="big-news"><span aria-hidden="true">🏆</span> You found all @StickerCatalog.All.Count stickers! Num Num now wears the golden courier suit.</p>
+    }
     <div class="quiz-buttons">
         <button class="button button-main" type="button" @onclick="OnRestart">Send another parcel</button>
         <button class="button button-light" type="button" @onclick="ShareAsync">@(_isCopied ? "Copied! Send it to a friend" : "Copy my result")</button>
@@ -34,8 +51,54 @@
     [Parameter, EditorRequired]
     public required Journey Journey { get; set; }
 
+    // Not finished when the player skipped the belt
+    [Parameter]
+    public SortingGame? Sorting { get; set; }
+
+    // Not finished when the player skipped the flight
+    [Parameter]
+    public FlyingGame? Flight { get; set; }
+
     [Parameter, EditorRequired]
     public EventCallback OnRestart { get; set; }
+
+    [Parameter]
+    public int EarnedCoins { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<Badge> NewBadges { get; set; } = [];
+
+    // The player found the last sticker on this journey
+    [Parameter]
+    public bool HasNewSuit { get; set; }
+
+    // The city that this delivery opened on the map
+    [Parameter]
+    public Destination? OpenedCity { get; set; }
+
+    [Parameter]
+    public int TotalCoins { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnOpenMap { get; set; }
+
+    private int BadgeCoins
+    {
+        get { return NewBadges.Sum(badge => badge.Coins); }
+    }
+
+    private string BadgeText
+    {
+        get
+        {
+            return NewBadges.Count switch
+            {
+                0 => "",
+                1 => $" ({BadgeCoins} for your new badge)",
+                _ => $" ({BadgeCoins} for your {NewBadges.Count} new badges)"
+            };
+        }
+    }
 
     private string ShareText
     {
@@ -43,7 +106,7 @@
         {
             var stars = string.Concat(Enumerable.Repeat("⭐", Journey.Stars));
 
-            return $"I delivered a parcel from {Journey.FromCity} to {Journey.ToCity} with a cat and got {Journey.Stars} of 3 stars {stars}\nCan you do better? {Navigation.BaseUri}";
+            return $"I delivered a parcel from {Journey.FromCity} to {Journey.ToCity} with Num Num the cat and got {Journey.Stars} of 3 stars {stars}\nCan you do better? {Navigation.BaseUri}";
         }
     }
 
@@ -69,7 +132,7 @@
             {
                 3 => "Purr-fect delivery!",
                 2 => "Not bad, human.",
-                _ => "The cat needs a nap after this one."
+                _ => "Num Num needs a nap after this one."
             };
         }
     }

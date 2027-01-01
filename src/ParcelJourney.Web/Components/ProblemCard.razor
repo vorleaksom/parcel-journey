@@ -2,7 +2,7 @@
     <h2>@Problem.Title</h2>
     <p>@Problem.Description</p>
     <div class="choices">
-        @foreach (var choice in Problem.Choices)
+        @foreach (var choice in _choices)
         {
             <button class="button button-light" type="button" @onclick="() => OnChoose.InvokeAsync(choice)">@choice.Text</button>
         }
@@ -10,9 +10,25 @@
 </section>
 
 @code {
+    private Problem? _lastProblem;
+    private ProblemChoice[] _choices = [];
+
     [Parameter, EditorRequired]
     public required Problem Problem { get; set; }
 
     [Parameter, EditorRequired]
     public EventCallback<ProblemChoice> OnChoose { get; set; }
+
+    // A different order each time, so the best answer has no fixed place
+    protected override void OnParametersSet()
+    {
+        if (_lastProblem == Problem)
+        {
+            return;
+        }
+
+        _lastProblem = Problem;
+        _choices = Problem.Choices.ToArray();
+        Random.Shared.Shuffle(_choices);
+    }
 }

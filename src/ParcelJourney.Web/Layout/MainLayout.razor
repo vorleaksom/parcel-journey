@@ -1,10 +1,12 @@
 @inherits LayoutComponentBase
+@inject ProgressStore Store
 
 <header class="nav">
     <a class="logo" href="">Parcel Journey<span class="dot">.</span></a>
     <nav>
         <NavLink href="" Match="NavLinkMatch.All">Game</NavLink>
         <NavLink href="detective">Detective</NavLink>
+        <NavLink class="nav-shop" href="shop">Shop</NavLink>
         <NavLink href="learn">Learn</NavLink>
         <NavLink href="tools">Tools</NavLink>
         <a href="https://vorleaksom.github.io">Portfolio</a>
@@ -19,6 +21,15 @@
     @Body
 </main>
 
+<Achievements />
+
 <footer>
     <p>The game uses made-up data. Built with C# and Blazor by <a href="https://vorleaksom.github.io">Vorleak</a>. <a href="https://github.com/vorleaksom/parcel-journey">View code</a></p>
 </footer>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await Store.WatchOtherTabsAsync();
+    }
+}

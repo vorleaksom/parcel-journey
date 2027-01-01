@@ -1,11 +1,16 @@
 @page "/detective"
+@implements IDisposable
 @inject CaseDatabase Database
 @inject SoundPlayer Sounds
 @inject ProgressStore Store
+@inject AchievementFeed Achievements
 
 <div class="case-intro">
     <section class="intro">
-        <h1>Detective Cat</h1>
+        <div class="title-row">
+            <h1>Detective Cat</h1>
+            <CoinCount />
+        </div>
         <p>@_investigation.Case.Story Ask the database, follow the clues and find the cat who did it. New to SQL? The cat helps you.</p>
         <LearningNote Text="The cats and the data are made up, and a real search for a missing parcel is more complicated." />
     </section>
@@ -26,6 +31,14 @@
         <button type="button" aria-pressed="@(item == _investigation.Case ? "true" : "false")" disabled="@(_isReady == null)" @onclick="() => OpenCaseAsync(item)">
             <strong>@GetTitle(item)</strong>
             <span>@string.Join(", ", item.Skills)</span>
+            @if (_progress?.HasSolved(item) == true)
+            {
+                <span class="case-reward solved-case">✓ Solved</span>
+            }
+            else
+            {
+                <span class="case-reward"><span class="coin-icon" aria-hidden="true"></span> @item.Coins coins</span>
+            }
         </button>
     }
 </div>
@@ -43,9 +56,17 @@
                     <p>@_message</p>
                 </div>
             </div>
-            @foreach (var badge in _newBadges)
+            @if (_isSolvedBefore)
             {
-                <p class="new-badge" role="status">New badge: @badge.Icon @badge.Name</p>
+                <p class="new-badge" role="status">You already earned the coins for this case.@(HasUnsolvedNextCase ? " Try the next one!" : "")</p>
+            }
+            @if (_reward.Coins > 0)
+            {
+                <p class="new-badge" role="status"><span class="coin-icon" aria-hidden="true"></span> +@_reward.Coins coins for solving the case</p>
+            }
+            @foreach (var badge in _reward.NewBadges)
+            {
+                <p class="new-badge" role="status">New badge: @badge.Icon @badge.Name <span class="coin-icon" aria-hidden="true"></span> +@badge.Coins coins for Num Num's shop</p>
             }
             <div class="real-life">
                 <h3>In real life</h3>
@@ -58,6 +79,7 @@
                     <code class="skill">@skill</code>
                 }
             </p>
+            <p class="case-teaser">Spend your coins on a hat or a cape for Num Num the courier cat.</p>
             <div class="quiz-buttons">
                 @if (NextCase != null)
                 {
@@ -67,6 +89,7 @@
                 {
                     <a class="button button-main" href="">Send a new parcel</a>
                 }
+                <a class="button button-light" href="shop">Visit Num Num's shop</a>
                 <button class="button button-light" type="button" @onclick="RestartAsync">Play again</button>
             </div>
         }
@@ -162,11 +185,22 @@
     </section>
 </div>
 
+@if (_progress != null)
+{
+    <div class="start-badges">
+        <BadgeShelf Progress="_progress" NewBadges="_reward.NewBadges" />
+    </div>
+}
+
 @code {
     private const string FirstMessage = "Run the query, see what happens, then change it.";
 
+    private static readonly CaseReward NoReward = new([], 0);
+
     private Investigation _investigation = new(CaseCatalog.MissingParcel);
-    private IReadOnlyList<Badge> _newBadges = [];
+    private CaseReward _reward = NoReward;
+    private PlayerProgress? _progress;
+    private bool _isSolvedBefore;
     private ElementReference _input;
     private QueryResult? _result;
     private CatMood _mood;
@@ -184,6 +218,11 @@
     private DetectiveCase? NextCase
     {
         get { return CaseCatalog.All.SkipWhile(item => item != _investigation.Case).Skip(1).FirstOrDefault(); }
+    }
+
+    private bool HasUnsolvedNextCase
+    {
+        get { return NextCase != null && _progress?.HasSolved(NextCase) == false; }
     }
 
     private int InputRows
@@ -206,7 +245,14 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _progress = Store.LoadProgress();
+        Store.Changed += StateHasChanged;
         await OpenCaseAsync(_investigation.Case);
+    }
+
+    public void Dispose()
+    {
+        Store.Changed -= StateHasChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -233,7 +279,8 @@
     private async Task OpenCaseAsync(DetectiveCase detectiveCase)
     {
         _investigation = new Investigation(detectiveCase);
-        _newBadges = [];
+        _reward = NoReward;
+        _isSolvedBefore = _progress?.HasSolved(detectiveCase) == true;
         _isReady = null;
         StartStep();
 
@@ -321,7 +368,8 @@
 
         if (isRight)
         {
-            _newBadges = await Store.AddCaseAsync(_investigation);
+            _reward = Store.AddCase(_investigation);
+            Achievements.Add(_reward.NewBadges);
         }
 
         await Sounds.PlayAsync(isRight ? Sound.Delivered : Sound.Wrong);

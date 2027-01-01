@@ -1,0 +1,82 @@
+@implements IDisposable
+@inject ProgressStore Store
+
+@if (HasShopButton)
+{
+    <a class="@CountClass" href="shop" aria-label="@_coins coins, open Num Num's shop"><span class="coin-icon" aria-hidden="true"></span> @_coins <span class="coin-shop">Shop</span></a>
+}
+else
+{
+    <span class="@CountClass" role="img" aria-label="@_coins coins"><span class="coin-icon" aria-hidden="true"></span> @_coins</span>
+}
+
+@if (_gain > 0)
+{
+    <div class="coin-burst" aria-hidden="true" @key="_burstNumber">
+        @for (var index = 0; index < FlyingCoins; index++)
+        {
+            <span class="flying-coin" style="--turn: @(index * 360 / FlyingCoins)deg"><span class="coin-icon"></span></span>
+        }
+        <span class="coin-gain"><span class="coin-icon"></span> +@_gain</span>
+    </div>
+}
+
+@code {
+    private const int FlyingCoins = 10;
+
+    private static readonly TimeSpan BurstTime = TimeSpan.FromSeconds(1.9);
+
+    private int _coins;
+    private int _gain;
+    private int _burstNumber;
+
+    // Hidden during a journey, because leaving the page would stop it
+    [Parameter]
+    public bool HasShopButton { get; set; } = true;
+
+    private string CountClass
+    {
+        get { return _gain > 0 ? "coin-count bump" : "coin-count"; }
+    }
+
+    protected override void OnInitialized()
+    {
+        _coins = Store.LoadWardrobe().Coins;
+        Store.Changed += Update;
+    }
+
+    public void Dispose()
+    {
+        Store.Changed -= Update;
+    }
+
+    private void Update()
+    {
+        var coins = Store.LoadWardrobe().Coins;
+        var difference = coins - _coins;
+        _coins = coins;
+
+        if (difference > 0)
+        {
+            _ = ShowGainAsync(difference);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ShowGainAsync(int difference)
+    {
+        // Coins that come at the same time share one burst
+        _gain += difference;
+        _burstNumber++;
+
+        var number = _burstNumber;
+        await Task.Delay(BurstTime);
+
+        if (number == _burstNumber)
+        {
+            _gain = 0;
+            StateHasChanged();
+        }
+    }
+}

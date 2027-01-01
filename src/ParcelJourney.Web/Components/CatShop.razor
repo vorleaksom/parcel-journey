@@ -1,0 +1,181 @@
+@inject SoundPlayer Sounds
+@inject ProgressStore Store
+
+<div class="shop-page">
+<section class="card mirror">
+    <p class="bubble" role="status">@_comment</p>
+    <svg class="scene" viewBox="20 30 400 200" aria-hidden="true">
+        <rect class="sky" width="480" height="250" />
+        <rect class="ground" y="208" width="480" height="42" />
+        <g transform="translate(-50 62) scale(0.75)"><g class="@(_picked?.Place == ShopPlace.Van ? "van-drive" : "")" @key="@($"van {_reactionNumber}")"><CatVan Look="Wardrobe.GetUsed(ShopPlace.Van)" /></g></g>
+        <g transform="translate(222 36) scale(0.5)">
+            <g class="@CatClass" @key="@($"cat {_reactionNumber}")">
+                <CourierCape />
+                <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                <CourierSuit />
+                <CourierHead Mood="_mood" />
+            </g>
+        </g>
+        @if (_picked != null)
+        {
+            <g @key="@($"joy {_reactionNumber}")">
+                @for (var index = 0; index < JoyPlaces.Length; index++)
+                {
+                    <g transform="translate(@JoyPlaces[index].X @JoyPlaces[index].Y)">
+                        <path class="@(IsGrand(_picked) ? "joy gold" : "joy")" style="--wait: @(index * 180)ms" d="@(IsGrand(_picked) ? StarPath : HeartPath)" />
+                    </g>
+                }
+            </g>
+        }
+    </svg>
+</section>
+<section class="card shop">
+    <ul>
+        @foreach (var item in ShopCatalog.All)
+        {
+            <li class="@(Wardrobe.IsUsed(item) ? "used" : "") @(item.IsPrize ? "prize" : "") @(item == _picked ? "picked" : "")">
+                @if (item.IsPrize)
+                {
+                    <span class="shop-tag">Prize</span>
+                }
+                else if (item.IsFree)
+                {
+                    <span class="shop-tag">Free</span>
+                }
+                else if (item.IsFancy)
+                {
+                    <span class="shop-tag" aria-hidden="true">✨</span>
+                }
+                @if (item.Place == ShopPlace.Van)
+                {
+                    <svg class="shop-van" viewBox="110 54 272 168" aria-hidden="true"><CatVan Look="item" /></svg>
+                }
+                else
+                {
+                    <svg viewBox="70 6 260 300" aria-hidden="true">
+                        <CourierCape Preview="item" />
+                        <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                        <CourierSuit Preview="item" />
+                        <CatHead Mood="CatMood.Happy" />
+                        <ShopPicture Item="item" />
+                    </svg>
+                }
+                <strong>@item.Name</strong>
+                @if (Wardrobe.Owns(item))
+                {
+                    <button class="button button-light" type="button" aria-label="@GetUseText(item): @item.Name" @onclick="() => SwitchAsync(item)">@GetUseText(item)</button>
+                }
+                else if (item.IsPrize)
+                {
+                    <p class="shop-locked"><span aria-hidden="true">🔒</span> Coins can't buy this one. Find all the stickers in the surprise boxes: @StickerBook.FoundNames.Count of @StickerCatalog.All.Count so far.</p>
+                }
+                else
+                {
+                    <button class="button button-main" type="button" aria-label="Buy: @item.Name, @item.Price coins" disabled="@(item.Price > Wardrobe.Coins)" @onclick="() => BuyAsync(item)"><span class="coin-icon" aria-hidden="true"></span> @item.Price</button>
+                }
+            </li>
+        }
+    </ul>
+    <p class="hint">Each star gives @CoinCalculator.CoinsPerStar coins, each parcel you sort and each coin you catch in the clouds gives 1, and a surprise box hides @CoinCalculator.MinSurpriseCoins to @CoinCalculator.MaxSurpriseCoins. Badges and Detective cases give more when they are harder. Your coins, badges and stickers are saved only in this browser.</p>
+</section>
+</div>
+
+@code {
+    private const string HeartPath = "M0 10C-14 0-14-12-6-12-2-12 0-9 0-6 0-9 2-12 6-12 14-12 14 0 0 10Z";
+    private const string StarPath = "M0-13 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z";
+
+    private static readonly (int X, int Y)[] JoyPlaces = [(252, 104), (394, 96), (262, 142), (386, 138)];
+
+    private static readonly TimeSpan ReactionTime = TimeSpan.FromSeconds(2.6);
+
+    // The item that the cat just got
+    private ShopItem? _picked;
+    private CatMood _mood = CatMood.Waiting;
+    private int _reactionNumber;
+    private string _comment = "Pick something free, or earn coins for more. I would look great in a crown!";
+
+    [Parameter, EditorRequired]
+    public required Wardrobe Wardrobe { get; set; }
+
+    [Parameter, EditorRequired]
+    public required StickerBook StickerBook { get; set; }
+
+    private string CatClass
+    {
+        get
+        {
+            if (_picked != null)
+            {
+                return IsGrand(_picked) ? "cat-dance" : "cat-jump";
+            }
+
+            return _mood == CatMood.Waiting ? "" : "cat-shake";
+        }
+    }
+
+    private static bool IsGrand(ShopItem item)
+    {
+        return item.IsFancy || item.IsPrize;
+    }
+
+    // The cat enjoys the new item for a moment, and then waits for the next one
+    private async Task ReactAsync(ShopItem? picked)
+    {
+        _reactionNumber++;
+        _picked = picked;
+        _mood = picked == null ? CatMood.Relieved : CatMood.Happy;
+
+        var number = _reactionNumber;
+        await Task.Delay(ReactionTime);
+
+        if (number == _reactionNumber)
+        {
+            _picked = null;
+            _mood = CatMood.Waiting;
+            StateHasChanged();
+        }
+    }
+
+    private async Task BuyAsync(ShopItem item)
+    {
+        if (!Store.Buy(item))
+        {
+            return;
+        }
+
+        _comment = item.Comment;
+        _ = ReactAsync(item);
+
+        await Sounds.PlayAsync(Sound.Meow);
+    }
+
+    private async Task SwitchAsync(ShopItem item)
+    {
+        if (Wardrobe.IsUsed(item))
+        {
+            Store.StopUsing(item);
+            _comment = "Back to my natural beauty.";
+            _ = ReactAsync(null);
+
+            await Sounds.PlayAsync(Sound.Click);
+        }
+        else
+        {
+            Store.Use(item);
+            _comment = item.Comment;
+            _ = ReactAsync(item);
+
+            await Sounds.PlayAsync(Sound.Meow);
+        }
+    }
+
+    private string GetUseText(ShopItem item)
+    {
+        if (item.Place == ShopPlace.Van)
+        {
+            return Wardrobe.IsUsed(item) ? "Stop using" : "Use";
+        }
+
+        return Wardrobe.IsUsed(item) ? "Take off" : "Put on";
+    }
+}

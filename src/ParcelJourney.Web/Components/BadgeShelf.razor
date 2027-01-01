@@ -1,41 +1,63 @@
-<section class="@(IsCompact ? "card badges compact" : "card badges")">
+<section class="card badges">
     <h2>Badges <small>@Progress.BadgeNames.Count of @BadgeCatalog.All.Count</small></h2>
     <ul>
         @foreach (var badge in BadgeCatalog.All)
         {
             var isNew = NewBadges.Contains(badge);
 
-            <li class="@(Progress.Has(badge) ? isNew ? "earned new" : "earned" : "locked")">
-                <span class="badge-icon" aria-hidden="true">@badge.Icon</span>
-                <span>
+            <li>
+                <button class="@(Progress.Has(badge) ? isNew ? "earned new" : "earned" : "locked")" type="button" aria-pressed="@(badge == _selected ? "true" : "false")" @onclick="() => Select(badge)">
+                    <span class="badge-icon" aria-hidden="true">@badge.Icon</span>
                     <strong>@badge.Name</strong>
-                    <span class="badge-state">@(Progress.Has(badge) ? isNew ? "New!" : "Earned" : "Locked")</span>
-                    @if (!IsCompact)
+                    @if (Progress.Has(badge))
                     {
-                        <span class="badge-text">@badge.Description</span>
-                        @if (badge == BadgeCatalog.JourneyMaster && !Progress.Has(badge))
-                        {
-                            <span class="badge-text">@Progress.ProblemTitles.Count of @ProblemCatalog.All.Count so far.</span>
-                        }
+                        <span class="badge-state">@(isNew ? "New!" : "Earned")</span>
                     }
-                </span>
+                    else
+                    {
+                        <span class="badge-state"><span class="coin-icon" aria-hidden="true"></span> @badge.Coins coins</span>
+                    }
+                </button>
             </li>
         }
     </ul>
-    @if (!IsCompact)
-    {
-        <p class="hint">Your badges are saved only in this browser.</p>
-    }
+    <p class="hint" role="status">@Details</p>
+    @ChildContent
 </section>
 
 @code {
+    private Badge? _selected;
+
     [Parameter, EditorRequired]
     public required PlayerProgress Progress { get; set; }
 
     [Parameter, EditorRequired]
     public required IReadOnlyList<Badge> NewBadges { get; set; }
 
-    // Only the icons and names, for the result page
+    // More collections in the same card
     [Parameter]
-    public bool IsCompact { get; set; }
+    public RenderFragment? ChildContent { get; set; }
+
+    private string Details
+    {
+        get
+        {
+            if (_selected == null)
+            {
+                return "Harder badges give more coins. Tap one to see how to earn it.";
+            }
+
+            if (_selected == BadgeCatalog.JourneyMaster && !Progress.Has(_selected))
+            {
+                return $"{_selected.Name}: {_selected.Description} {Progress.ProblemTitles.Count} of {ProblemCatalog.All.Count} so far.";
+            }
+
+            return $"{_selected.Name}: {_selected.Description}";
+        }
+    }
+
+    private void Select(Badge badge)
+    {
+        _selected = _selected == badge ? null : badge;
+    }
 }

@@ -5,14 +5,25 @@ namespace ParcelJourney.Core;
 
 public class PlayerProgress
 {
-    private readonly HashSet<string> _badgeNames;
-    private readonly HashSet<string> _problemTitles;
+    private readonly HashSet<string> _badgeNames = [];
+    private readonly HashSet<string> _problemTitles = [];
+    private readonly HashSet<string> _solvedCaseTitles = [];
 
-    public PlayerProgress(IEnumerable<string> badgeNames, IEnumerable<string> problemTitles)
+    public PlayerProgress(IEnumerable<string> badgeNames, IEnumerable<string> problemTitles, IEnumerable<string>? solvedCaseTitles = null)
     {
+        Restore(badgeNames, problemTitles, solvedCaseTitles ?? []);
+    }
+
+    public void Restore(IEnumerable<string> badgeNames, IEnumerable<string> problemTitles, IEnumerable<string> solvedCaseTitles)
+    {
+        _badgeNames.Clear();
+        _problemTitles.Clear();
+        _solvedCaseTitles.Clear();
+
         // Old or damaged saved data can hold names that no longer exist
-        _badgeNames = badgeNames.Intersect(BadgeCatalog.All.Select(badge => badge.Name)).ToHashSet();
-        _problemTitles = problemTitles.Intersect(ProblemCatalog.All.Select(problem => problem.Title)).ToHashSet();
+        _badgeNames.UnionWith(badgeNames.Intersect(BadgeCatalog.All.Select(badge => badge.Name)));
+        _problemTitles.UnionWith(problemTitles.Intersect(ProblemCatalog.All.Select(problem => problem.Title)));
+        _solvedCaseTitles.UnionWith(solvedCaseTitles.Intersect(CaseCatalog.All.Select(item => item.Title)));
     }
 
     public IReadOnlyCollection<string> BadgeNames
@@ -23,6 +34,16 @@ public class PlayerProgress
     public IReadOnlyCollection<string> ProblemTitles
     {
         get { return _problemTitles; }
+    }
+
+    public IReadOnlyCollection<string> SolvedCaseTitles
+    {
+        get { return _solvedCaseTitles; }
+    }
+
+    public bool HasSolved(DetectiveCase detectiveCase)
+    {
+        return _solvedCaseTitles.Contains(detectiveCase.Title);
     }
 
     public bool Has(Badge badge)
@@ -82,6 +103,8 @@ public class PlayerProgress
         {
             throw new InvalidOperationException("The case is not closed yet.");
         }
+
+        _solvedCaseTitles.Add(investigation.Case.Title);
 
         return AddNew([BadgeCatalog.ParcelDetective]);
     }

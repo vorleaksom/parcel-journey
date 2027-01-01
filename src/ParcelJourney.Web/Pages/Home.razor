@@ -1,40 +1,79 @@
 @page "/"
+@implements IDisposable
 @inject SoundPlayer Sounds
 @inject ProgressStore Store
+@inject AchievementFeed Achievements
 @inject PageScroller Scroller
 
+<CascadingValue Value="_wardrobe">
 @if (_journey == null)
 {
+    <div class="title-row start-title">
+        <h1>Send a parcel with Num&nbsp;Num</h1>
+        <CoinCount />
+    </div>
     <section class="intro">
-        <h1>Send a parcel with the cat</h1>
-        <p>Ever wondered why your parcel is late? Help the cat deliver one from @Journey.FromCity to @Journey.ToCity. Pack it well, and decide what to do when something goes wrong.</p>
+        <p>Ever wondered why your parcel is late? Help Num Num deliver one, and decide what to do when something goes wrong.</p>
         <LearningNote />
     </section>
 
-    <ParcelForm OnSend="SendAsync" />
+    @if (_travelMap != null)
+    {
+        <ParcelForm Map="_travelMap" @bind-Destination="_destination" OnOpenMap="OpenMapAsync" OnSend="SendAsync" />
+        <WorldMap Map="_travelMap" @bind-Selected="_destination" @ref="_worldMap" />
+    }
 
     @if (_progress != null)
     {
         <div class="start-badges">
-            <BadgeShelf Progress="_progress" NewBadges="[]" />
+            <BadgeShelf Progress="_progress" NewBadges="[]">
+                @if (_stickerBook != null)
+                {
+                    <StickerShelf Book="_stickerBook" />
+                }
+            </BadgeShelf>
         </div>
     }
 }
 else
 {
-    <h1 class="route">@Journey.FromCity to @Journey.ToCity</h1>
+    <div class="title-row route">
+        <h1>@Journey.FromCity to @_journey.ToCity</h1>
+        <CoinCount HasShopButton="false" />
+    </div>
 
     <div class="@(IsDelivered ? "journey delivered" : "journey")">
         <div class="journey-main">
             <section class="card journey-card">
                 <JourneyTrack Journey="_journey" />
-                <Scene Journey="_journey" Lesson="_lesson" />
+                @if (_isSorting && _sorting != null)
+                {
+                    <SortingBelt Game="_sorting" OnFinish="FinishGameAsync" />
+                }
+                else if (_isFlying && _flight != null)
+                {
+                    <StormFlight Game="_flight" OnFinish="FinishGameAsync" />
+                }
+                else
+                {
+                    <div class="scene-box">
+                        <Scene Journey="_journey" Lesson="_lesson" />
+                        @if (HasSurpriseHere)
+                        {
+                            <SurpriseBox Surprise="_surprise!" OnOpen="OpenSurpriseAsync" />
+                        }
+                    </div>
+                    @if (HasSurpriseHere && _surprise!.IsOpen)
+                    {
+                        <p class="surprise-text" role="status"><strong>@_surprise.Sticker.Name!</strong> @_surprise.Sticker.Comment <span class="surprise-coins">@(_surprise.IsNew ? "New sticker, " : "")+@_surprise.Coins coins</span>@(_hasNewSuit ? " That was the last one! Num Num gets the golden suit!" : "")</p>
+                    }
+                }
                 <JourneyNumbers Journey="_journey" />
             </section>
 
             @if (IsDelivered && _progress != null)
             {
-                <BadgeShelf Progress="_progress" NewBadges="_newBadges" IsCompact="true" />
+                <BadgeShelf Progress="_progress" NewBadges="_reward.NewBadges" />
             }
         </div>
 
@@ -49,37 +88,73 @@ else
             }
             else if (IsDelivered)
             {
-                <ResultCard Journey="_journey" OnRestart="Restart" />
+                <ResultCard Journey="_journey" Sorting="_sorting" Flight="_flight" EarnedCoins="_reward.Coins" NewBadges="_reward.NewBadges" HasNewSuit="_hasNewSuit" OpenedCity="_reward.OpenedCity" TotalCoins="_wardrobe?.Coins ?? 0" OnRestart="Restart" OnOpenMap="ShowNewCityAsync" />
             }
 
             <TrackingHistory Events="_journey.History" />
         </div>
     </div>
 }
+</CascadingValue>
 
 @code {
     private static readonly TimeSpan StepTime = TimeSpan.FromSeconds(2);
 
+    // Time to find and tap the surprise box
+    private static readonly TimeSpan SurpriseTime = TimeSpan.FromSeconds(5);
+
     private Journey? _journey;
     private Lesson? _lesson;
+    private SortingGame? _sorting;
+    private bool _isSorting;
+    private FlyingGame? _flight;
+    private bool _isFlying;
+    private Surprise? _surprise;
+    private bool _hasNewSuit;
+    private StickerBook? _stickerBook;
+    private TravelMap? _travelMap;
+    private WorldMap? _worldMap;
+    private Destination _destination = DestinationCatalog.Tokyo;
     private PlayerProgress? _progress;
-    private IReadOnlyList<Badge> _newBadges = [];
+    private Wardrobe? _wardrobe;
+    private JourneyReward _reward = new([], 0);
 
     private bool IsDelivered
     {
         get { return _lesson == null && _journey is { Status: JourneyStatus.Delivered }; }
     }
 
-    protected override async Task OnInitializedAsync()
+    private bool HasSurpriseHere
     {
-        _progress = await Store.LoadAsync();
+        get { return _surprise != null && _surprise.Sticker.Step == _journey?.CurrentStep; }
+    }
+
+    protected override void OnInitialized()
+    {
+        _progress = Store.LoadProgress();
+        _wardrobe = Store.LoadWardrobe();
+        _stickerBook = Store.LoadStickerBook();
+        _travelMap = Store.LoadTravelMap();
+        _destination = _travelMap.Suggested;
+        Store.Changed += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Store.Changed -= StateHasChanged;
     }
 
     private async Task SendAsync(Parcel parcel)
     {
-        var progress = await Store.LoadAsync();
+        var progress = Store.LoadProgress();
         var problems = ProblemCatalog.PickRandom(Random.Shared, parcel, progress.ProblemTitles);
         _journey = new Journey(parcel, problems);
+        _sorting = null;
+        _flight = null;
+
+        var stickerBook = Store.LoadStickerBook();
+        _surprise = new Surprise(stickerBook.PickNext(Random.Shared, parcel.Destination), CoinCalculator.PickSurpriseCoins(Random.Shared));
+        _hasNewSuit = false;
 
         await TravelAsync(_journey);
     }
@@ -116,7 +191,20 @@ else
         await TravelAsync(_journey);
     }
 
-    // The parcel moves by itself until there is a problem or it is delivered
+    private async Task FinishGameAsync()
+    {
+        if (_journey == null)
+        {
+            return;
+        }
+
+        _isSorting = false;
+        _isFlying = false;
+
+        await TravelAsync(_journey);
+    }
+
+    // The parcel moves by itself until there is a problem, a small game starts or it is delivered
     private async Task TravelAsync(Journey journey)
     {
         StateHasChanged();
@@ -126,18 +214,67 @@ else
         while (journey.Status == JourneyStatus.InTransit)
         {
             StateHasChanged();
-            await Task.Delay(StepTime);
+            await WaitAsync();
+
+            if (journey.CurrentStep == JourneyStep.ExportHub && _sorting == null)
+            {
+                _sorting = new SortingGame(SortingCatalog.PickRandom(Random.Shared, journey.Parcel.Destination));
+                _isSorting = true;
+                StateHasChanged();
+                await Scroller.ShowAsync(".sorting");
+                return;
+            }
+
+            if (journey.CurrentStep == JourneyStep.Flight && _flight == null)
+            {
+                _flight = new FlyingGame(SkyCatalog.PickRandom(Random.Shared));
+                _isFlying = true;
+                StateHasChanged();
+                await Scroller.ShowAsync(".sorting");
+                return;
+            }
+
             journey.MoveNext();
             await Sounds.PlayAsync(GetSound(journey));
         }
 
         if (journey.Status == JourneyStatus.Delivered)
         {
-            _newBadges = await Store.AddJourneyAsync(journey);
+            _reward = Store.AddJourney(journey, (_sorting?.Score ?? 0) + (_flight?.Coins ?? 0));
+            Achievements.Add(_reward.NewBadges, _hasNewSuit ? ShopCatalog.GoldenSuit : null);
         }
 
         StateHasChanged();
         await Scroller.ShowAsync(journey.Status == JourneyStatus.Delivered ? ".result-card" : ".problem-card");
+    }
+
+    private async Task WaitAsync()
+    {
+        if (HasSurpriseHere && !_surprise!.IsOpen)
+        {
+            await Task.WhenAny(_surprise.Opened, Task.Delay(SurpriseTime));
+
+            if (!_surprise.IsOpen)
+            {
+                return;
+            }
+        }
+
+        await Task.Delay(StepTime);
+    }
+
+    private async Task OpenSurpriseAsync()
+    {
+        if (_surprise == null || _stickerBook == null || _surprise.IsOpen)
+        {
+            return;
+        }
+
+        _surprise.Open(!_stickerBook.Has(_surprise.Sticker));
+        Store.AddSticker(_surprise.Sticker, _surprise.Coins);
+        _hasNewSuit = _surprise.IsNew && _stickerBook.IsFull;
+
+        await Sounds.PlayAsync(Sound.Coin);
     }
 
     private static Sound GetSound(Journey journey)
@@ -164,6 +301,24 @@ else
 
     private void Restart()
     {
+        // A new city is chosen at once
+        _destination = _reward.OpenedCity ?? _destination;
         _journey = null;
+    }
+
+    private async Task OpenMapAsync(Destination? closedCity)
+    {
+        if (_worldMap != null)
+        {
+            await _worldMap.OpenAsync(closedCity);
+        }
+    }
+
+    private async Task ShowNewCityAsync()
+    {
+        Restart();
+        StateHasChanged();
+        await Task.Yield();
+        await OpenMapAsync(null);
     }
 }

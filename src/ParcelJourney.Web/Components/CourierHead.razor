@@ -1,0 +1,25 @@
+<CatHead Mood="Mood" HasGlasses="HasGlasses" />
+@* The sunglasses for Express take the place of the other glasses *@
+@if (!HasGlasses)
+{
+    <ShopPicture Item="Wardrobe?.GetUsed(ShopPlace.Face)" />
+}
+<ShopPicture Item="Wardrobe?.GetUsed(ShopPlace.Neck)" />
+<ShopPicture Item="Wardrobe?.GetUsed(ShopPlace.Head)" />
+@* The van and the plane hide the suit, but not its shine *@
+@if (Wardrobe?.GetUsed(ShopPlace.Body) != null)
+{
+    <path class="shine" d="m92 74 6 16 16 6-16 6-6 16-6-16-16-6 16-6Z" />
+    <path class="shine late" d="m316 150 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" />
+}
+
+@code {
+    [Parameter]
+    public CatMood Mood { get; set; }
+
+    [Parameter]
+    public bool HasGlasses { get; set; }
+
+    [CascadingParameter]
+    public Wardrobe? Wardrobe { get; set; }
+}

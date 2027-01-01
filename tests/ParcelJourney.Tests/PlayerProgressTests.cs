@@ -1,5 +1,6 @@
 using ParcelJourney.Core;
 using ParcelJourney.Core.Customs;
+using ParcelJourney.Core.Detective;
 
 namespace ParcelJourney.Tests;
 
@@ -76,12 +77,13 @@ public class PlayerProgressTests
     [Test]
     public void SavedNames_ThatNoLongerExist_AreIgnored()
     {
-        var progress = new PlayerProgress(["", "Old badge", "Happy Customer"], ["", "Old problem"]);
+        var progress = new PlayerProgress(["", "Old badge", "Happy Customer"], ["", "Old problem"], ["", "Old case", CaseCatalog.WrongHouse.Title]);
 
         Assert.Multiple(() =>
         {
             Assert.That(progress.BadgeNames, Is.EqualTo(new[] { "Happy Customer" }));
             Assert.That(progress.ProblemTitles, Is.Empty);
+            Assert.That(progress.SolvedCaseTitles, Is.EqualTo(new[] { CaseCatalog.WrongHouse.Title }));
         });
     }
 
