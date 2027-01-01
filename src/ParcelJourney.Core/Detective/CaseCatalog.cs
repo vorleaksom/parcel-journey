@@ -18,7 +18,7 @@ public static class CaseCatalog
     {
         Title = "The missing parcel",
         Coins = 15,
-        Story = "Parcel 42 left Phnom Penh, but it never arrived in Tokyo. The customer is sad, and four cats look very innocent.",
+        Story = "Parcel 42 never arrived in Tokyo, and four cats look very innocent.",
         SetupSql = """
             CREATE TABLE parcels (id INTEGER, item TEXT, destination TEXT, status TEXT);
             INSERT INTO parcels VALUES
@@ -113,6 +113,7 @@ public static class CaseCatalog
             new Suspect("Pepper", false, "Pepper had a big bag at the airport, but parcel 42 never got there."),
             new Suspect("Tofu", false, "Tofu was there, but only with a mop. Somebody has to clean up after us.")
         ],
+        Sentence = "gets no fish for one week.",
         RealLife = "Delivery companies store every scan as a row in a database. When a parcel is missing, a few simple queries can show where it was last seen."
     };
 
@@ -120,7 +121,7 @@ public static class CaseCatalog
     {
         Title = "The wrong house",
         Coins = 25,
-        Story = "Miso in Tokyo ordered warm slippers, but the box had a trumpet inside. Now nobody on the street can sleep, and four couriers say it was not them.",
+        Story = "Miso ordered warm slippers but got a trumpet, and four couriers say it was not them.",
         SetupSql = """
             CREATE TABLE parcels (id INTEGER, item TEXT, customer TEXT, address INTEGER);
             INSERT INTO parcels VALUES
@@ -235,6 +236,7 @@ public static class CaseCatalog
             new Suspect("Mochi", false, "Mochi went to house 3 twice, and both parcels were for Kiki. Nothing wrong here."),
             new Suspect("Noodle", true, "Noodle forgot the glasses, and 1 looked just like 7. Now Miso has warm feet, Bruno has the trumpet, and house 1 is the loud one.")
         ],
+        Sentence = "must always wear glasses now.",
         RealLife = "Real systems keep parcels, deliveries and couriers in separate tables, so each fact is saved only once. JOIN brings them back together, for example to see who delivered what."
     };
 

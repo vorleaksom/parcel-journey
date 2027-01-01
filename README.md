@@ -10,13 +10,13 @@ Ever wondered why your parcel is late? This small game explains it: help Num Num
 - The parcel moves through six steps: order, pick-up, export hub, flight, customs and delivery.
 - Each packing mistake brings its own problem: a thin box gets damaged, a vague description is stopped at customs, and a short address makes the delivery fail.
 - Every journey also has at least one surprise, such as a storm or a tax bill. Some depend on the item: only headphones have a battery.
-- At the export hub, sort the parcels on the belt by country before they fall off. The belt gets faster, and you can skip it.
+- At the export hub, two small games take turns. Sort the parcels on the belt by country before they fall off, or pack them into boxes without going over 10 kg. You can skip both.
 - During the flight, move the plane to catch coins and stay away from the storms.
 - After each choice, a short tip explains what happens in real life.
 - Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars, and you can copy it to challenge a friend.
 - A world map shows where Num Num can fly. Good deliveries open new cities, each with its own problem, sticker and customs fact.
-- Every journey hides one surprise box. Tap it before Num Num moves on, and collect all eight stickers to get a golden suit that coins cannot buy.
-- Dress Num Num for the journey. Three items are free, and stars, both small games, surprise boxes, solved cases and badges earn coins for the others, such as glasses, a pilot hat or a superhero cape.
+- Every journey hides one surprise box. Find it and tap it, and collect all eight stickers to get a golden suit that coins cannot buy.
+- Dress Num Num for the journey. Three items are free, and stars, the small games, surprise boxes, solved cases and badges earn coins for the others, such as glasses, a pilot hat or a superhero cape.
 - Six badges give you a reason to play again, such as meeting all ten problems.
 
 ## Solve a case

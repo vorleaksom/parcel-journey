@@ -52,8 +52,35 @@
                 }
             }
             <div class="sky-plane" style="--height: @Game.Height" aria-hidden="true">
-                <svg viewBox="80 8 345 190" class="@(_stormCount > 0 ? "hit" : "")" @key="_stormCount"><CatPlane Mood="Mood" /></svg>
+                <svg viewBox="80 8 345 190" class="@PlaneClass" @key="_effectNumber"><CatPlane Mood="Mood" /></svg>
             </div>
+            @if (_effectNumber > 0 && !_isCalm)
+            {
+                @* The waves use plain numbers as keys, so this key needs another form *@
+                <div @key="@($"effect-{_effectNumber}")" class="sky-effect" style="--height: @_effectHeight" aria-hidden="true">
+                    @if (_effect == SkyThing.Storm)
+                    {
+                        <span class="sky-flash"></span>
+                        <span class="sky-bolt">⚡</span>
+                        @for (var drop = 0; drop < DropCount; drop++)
+                        {
+                            <span class="sky-drop" style="--turn: @(drop * 360 / DropCount)deg">💧</span>
+                        }
+                        @if (_hasLostCoin)
+                        {
+                            <span class="sky-lost"><span class="coin-icon"></span> −1</span>
+                        }
+                    }
+                    else
+                    {
+                        @for (var spark = 0; spark < SparkCount; spark++)
+                        {
+                            <span class="sky-spark" style="--turn: @(spark * 360 / SparkCount)deg">★</span>
+                        }
+                        <span class="sky-gain"><span class="coin-icon"></span> +1</span>
+                    }
+                </div>
+            }
             <div class="sky-heights">
                 @for (var height = 0; height < SkyCatalog.HeightCount; height++)
                 {
@@ -63,7 +90,7 @@
                 }
             </div>
         </div>
-        <p class="hint"><span class="coin-icon" aria-hidden="true"></span> @Game.Coins. Tap high, in the middle or low in the sky.
+        <p class="hint"><span @key="Game.Coins" class="sky-coins"><span class="coin-icon" aria-hidden="true"></span> @Game.Coins.</span> Tap high, in the middle or low in the sky.
             @if (!_isCalm)
             {
                 <span class="key-hint">The ↑ and ↓ keys work too.</span>
@@ -75,6 +102,8 @@
 @code {
     private const double FirstGap = 1.5;
     private const double ShorterEachTime = 0.05;
+    private const int SparkCount = 8;
+    private const int DropCount = 5;
 
     private static readonly string[] HeightNames = ["Fly high", "Fly in the middle", "Fly low"];
 
@@ -84,7 +113,10 @@
     private IJSObjectReference? _module;
     private DotNetObjectReference<StormFlight>? _self;
     private SkyThing? _last;
-    private int _stormCount;
+    private SkyThing _effect;
+    private int _effectNumber;
+    private int _effectHeight;
+    private bool _hasLostCoin;
     private bool _isStarting;
     private bool _isStarted;
     private bool _isLanded;
@@ -112,6 +144,19 @@
                 null => CatMood.Waiting,
                 SkyThing.Storm => CatMood.Oops,
                 _ => CatMood.Happy
+            };
+        }
+    }
+
+    private string PlaneClass
+    {
+        get
+        {
+            return _effect switch
+            {
+                SkyThing.Storm => "hit",
+                SkyThing.Coin => "caught",
+                _ => ""
             };
         }
     }
@@ -252,15 +297,17 @@
         }
 
         _passedHeights.Add(Game.Height);
-        _last = Game.Pass();
+        var coinsBefore = Game.Coins;
+        var thing = Game.Pass();
+        _last = thing;
 
-        if (_last == SkyThing.Storm)
+        if (thing != SkyThing.Nothing)
         {
-            _stormCount++;
-        }
+            _effect = thing;
+            _effectNumber++;
+            _effectHeight = Game.Height;
+            _hasLostCoin = Game.Coins < coinsBefore;
 
-        if (_last != SkyThing.Nothing)
-        {
             await Sounds.PlayAsync(_last == SkyThing.Coin ? Sound.Coin : Sound.Wrong);
         }
 

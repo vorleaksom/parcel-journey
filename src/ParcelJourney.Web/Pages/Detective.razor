@@ -11,8 +11,8 @@
             <h1>Detective Cat</h1>
             <CoinCount />
         </div>
-        <p>@_investigation.Case.Story Ask the database, follow the clues and find the cat who did it. New to SQL? The cat helps you.</p>
-        <LearningNote Text="The cats and the data are made up, and a real search for a missing parcel is more complicated." />
+        <p>@_investigation.Case.Story Ask the database who did it.</p>
+        <LearningNote Text="The cats and the data are made up." />
     </section>
 
     @if (_investigation.Case == CaseCatalog.MissingParcel)
@@ -43,14 +43,39 @@
     }
 </div>
 
-<div class="case">
-    <section class="card case-board">
-        <h2>@GetTitle(_investigation.Case)</h2>
+<div class="case @(_investigation.IsClosed ? "closed" : "")">
+    @if (!_investigation.IsClosed)
+    {
+        @if (_isReady == true)
+        {
+            <section class="case-ask">
+                <DetectiveCat Mood="_mood" />
+                <div class="card case-talk">
+                    <CasePaws Investigation="_investigation" />
+                    <h2 class="case-question">@Step.Question</h2>
+                    <p class="case-lesson">@Step.Lesson</p>
+                </div>
+            </section>
+        }
 
+        <section class="card case-files">
+            <h2>Case files</h2>
+            @foreach (var table in _investigation.Case.Tables)
+            {
+                <details @key="(_investigation, _investigation.StepNumber, table)" open="@Step.Tables.Contains(table)">
+                    <summary>@table.Name</summary>
+                    <p>@string.Join(", ", table.Columns)</p>
+                </details>
+            }
+            <p class="hint">Don't worry, you can't break anything.</p>
+        </section>
+    }
+
+    <section class="card case-board">
         @if (_investigation.IsClosed)
         {
-            <div class="officer-row">
-                <DetectiveCat Mood="CatMood.Happy" />
+            <div class="officer-row jail-row">
+                <CatJail Cat="_investigation.Case.Suspects.Single(suspect => suspect.IsGuilty)" Sentence="@_investigation.Case.Sentence" />
                 <div class="check good" role="status">
                     <strong>Case closed!</strong>
                     <p>@_message</p>
@@ -104,16 +129,13 @@
         }
         else
         {
-            <p class="quiz-number">Question @_investigation.StepNumber of @_investigation.Case.Steps.Count</p>
-            <h3 class="case-question">@Step.Question</h3>
-            <p class="case-lesson">@Step.Lesson</p>
             @if (Step.Example != null)
             {
                 <JoinPicture Example="Step.Example" />
             }
 
             <label class="field">
-                Your query
+                Run the query, see what happens, then change it
                 <textarea @ref="_input" rows="@InputRows" spellcheck="false" autocapitalize="off" autocomplete="off" @bind="_query" @bind:event="oninput" @onkeydown="RunWithKeyboardAsync"></textarea>
             </label>
             <div class="sql-words" role="group" aria-label="Add a word to your query">
@@ -143,21 +165,26 @@
             }
 
             <div class="case-answer">
+                <div class="case-feedback" role="status">
+                    @if (_result != null)
+                    {
+                        <div class="check @MessageClass" @key="_runNumber">
+                            <p>@_message</p>
+                            @if (_mood == CatMood.Happy)
+                            {
+                                <span class="clue-stamp">Clue found</span>
+                            }
+                        </div>
+                    }
+                </div>
                 @if (_result is { Error: null, Rows.Length: > 0 })
                 {
-                    <QueryTable Result="_result" />
+                    <QueryTable @key="_runNumber" Result="_result" />
                 }
-
-                <div class="officer-row">
-                    <DetectiveCat Mood="_mood" />
-                    <div class="check @MessageClass" role="status">
-                        <p>@_message</p>
-                    </div>
-                </div>
 
                 @if (_investigation.HasAllClues)
                 {
-                    <h3 class="case-question">@_investigation.Case.FinalQuestion</h3>
+                    <h3 class="final-question">@_investigation.Case.FinalQuestion</h3>
                     <div class="suspects">
                         @foreach (var suspect in _investigation.Case.Suspects)
                         {
@@ -172,17 +199,6 @@
             </div>
         }
     </section>
-
-    <section class="card case-files">
-        <h2>Case files</h2>
-        <p class="hint">Each file is a table in the database. These are its columns.</p>
-        @foreach (var table in _investigation.Case.Tables)
-        {
-            <h3 class="@(Step.Tables.Contains(table) && !_investigation.IsClosed ? "current" : "")">@table.Name</h3>
-            <p>@string.Join(", ", table.Columns)</p>
-        }
-        <p class="hint">Don't worry, you can't break anything. The tables live only in your browser.</p>
-    </section>
 </div>
 
 @if (_progress != null)
@@ -193,8 +209,6 @@
 }
 
 @code {
-    private const string FirstMessage = "Run the query, see what happens, then change it.";
-
     private static readonly CaseReward NoReward = new([], 0);
 
     private Investigation _investigation = new(CaseCatalog.MissingParcel);
@@ -203,6 +217,7 @@
     private bool _isSolvedBefore;
     private ElementReference _input;
     private QueryResult? _result;
+    private int _runNumber;
     private CatMood _mood;
     private string _query = "";
     private string _message = "";
@@ -234,11 +249,6 @@
     {
         get
         {
-            if (_result == null)
-            {
-                return "";
-            }
-
             return _mood == CatMood.Happy ? "good" : "almost";
         }
     }
@@ -297,7 +307,6 @@
     private void StartStep()
     {
         _query = Step.StartQuery;
-        _message = FirstMessage;
         _mood = CatMood.Waiting;
         _result = null;
         _isHintShown = false;
@@ -319,6 +328,7 @@
         }
 
         _result = await Database.QueryAsync(_query);
+        _runNumber++;
         var feedback = _investigation.Check(_result);
         _message = feedback.Message;
         _mood = GetMood(feedback, _result);
@@ -356,7 +366,7 @@
     {
         _investigation.MoveNext();
         StartStep();
-        _placeToShow = ".case-question";
+        _placeToShow = ".case-ask";
     }
 
     private async Task AccuseAsync(Suspect suspect)
@@ -364,7 +374,7 @@
         var isRight = _investigation.Accuse(suspect);
         _message = suspect.Reply;
         _mood = CatMood.Oops;
-        _placeToShow = isRight ? ".case-scene" : ".case-answer .officer-row";
+        _placeToShow = isRight ? ".case-scene" : ".case-feedback";
 
         if (isRight)
         {

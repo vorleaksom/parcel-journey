@@ -1,29 +1,41 @@
-<div class="query-table" tabindex="0" role="region" aria-label="Query result">
-    <table>
-        <thead>
-            <tr>
-                @foreach (var column in Result.Columns)
-                {
-                    <th scope="col">@column</th>
-                }
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var row in Result.Rows)
-            {
+<div class="query-result">
+    <div class="query-table" tabindex="0" role="region" aria-label="Query result">
+        <table>
+            <thead>
                 <tr>
-                    @foreach (var value in row)
+                    @foreach (var column in Result.Columns)
                     {
-                        <td>@value</td>
+                        <th scope="col">@column</th>
                     }
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @for (var index = 0; index < Result.Rows.Length; index++)
+                {
+                    <tr style="--wait: @GetWait(index)ms">
+                        @foreach (var value in Result.Rows[index])
+                        {
+                            <td>@value</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <span class="query-lens" aria-hidden="true">🔍</span>
 </div>
 <p class="hint">@(Result.Rows.Length == 1 ? "1 row" : $"{Result.Rows.Length} rows")</p>
 
 @code {
+    private const int WaitPerRow = 70;
+    private const int LongestWait = 900;
+
     [Parameter, EditorRequired]
     public required QueryResult Result { get; set; }
+
+    // The rows appear one by one
+    private static int GetWait(int index)
+    {
+        return Math.Min(index * WaitPerRow, LongestWait);
+    }
 }

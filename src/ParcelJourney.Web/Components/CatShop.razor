@@ -4,30 +4,33 @@
 <div class="shop-page">
 <section class="card mirror">
     <p class="bubble" role="status">@_comment</p>
-    <svg class="scene" viewBox="20 30 400 200" aria-hidden="true">
-        <rect class="sky" width="480" height="250" />
-        <rect class="ground" y="208" width="480" height="42" />
-        <g transform="translate(-50 62) scale(0.75)"><g class="@(_picked?.Place == ShopPlace.Van ? "van-drive" : "")" @key="@($"van {_reactionNumber}")"><CatVan Look="Wardrobe.GetUsed(ShopPlace.Van)" /></g></g>
-        <g transform="translate(222 36) scale(0.5)">
-            <g class="@CatClass" @key="@($"cat {_reactionNumber}")">
-                <CourierCape />
-                <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
-                <CourierSuit />
-                <CourierHead Mood="_mood" />
+    <div class="mirror-scene">
+        <svg class="scene" viewBox="20 30 400 200" aria-hidden="true">
+            <rect class="sky" x="-400" width="1300" height="250" />
+            <rect class="ground" x="-400" y="208" width="1300" height="42" />
+            <g transform="translate(-50 62) scale(0.75)"><g class="@(_picked?.Place == ShopPlace.Van ? "van-drive" : "")" @key="@($"van {_reactionNumber}")"><CatVan Look="Wardrobe.GetUsed(ShopPlace.Van)" /></g></g>
+            <g transform="translate(222 36) scale(0.5)">
+                <g class="@CatClass" @key="@($"cat {_reactionNumber}")">
+                    <CourierCape />
+                    <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                    <CourierSuit />
+                    <CourierHead Mood="_mood" />
+                </g>
             </g>
-        </g>
-        @if (_picked != null)
-        {
-            <g @key="@($"joy {_reactionNumber}")">
-                @for (var index = 0; index < JoyPlaces.Length; index++)
-                {
-                    <g transform="translate(@JoyPlaces[index].X @JoyPlaces[index].Y)">
-                        <path class="@(IsGrand(_picked) ? "joy gold" : "joy")" style="--wait: @(index * 180)ms" d="@(IsGrand(_picked) ? StarPath : HeartPath)" />
-                    </g>
-                }
-            </g>
-        }
-    </svg>
+            @if (_picked != null)
+            {
+                <g @key="@($"joy {_reactionNumber}")">
+                    @for (var index = 0; index < JoyPlaces.Length; index++)
+                    {
+                        <g transform="translate(@JoyPlaces[index].X @JoyPlaces[index].Y)">
+                            <path class="@(IsGrand(_picked) ? "joy gold" : "joy")" style="--wait: @(index * 180)ms" d="@(IsGrand(_picked) ? StarPath : HeartPath)" />
+                        </g>
+                    }
+                </g>
+            }
+        </svg>
+        <a class="button button-main mirror-play" href="">Back to play</a>
+    </div>
 </section>
 <section class="card shop">
     <ul>
@@ -76,7 +79,7 @@
             </li>
         }
     </ul>
-    <p class="hint">Each star gives @CoinCalculator.CoinsPerStar coins, each parcel you sort and each coin you catch in the clouds gives 1, and a surprise box hides @CoinCalculator.MinSurpriseCoins to @CoinCalculator.MaxSurpriseCoins. Badges and Detective cases give more when they are harder. Your coins, badges and stickers are saved only in this browser.</p>
+    <p class="hint">Each star gives @CoinCalculator.CoinsPerStar coins, each parcel you sort or pack without a mistake and each coin you catch in the clouds gives 1, and a surprise box hides @CoinCalculator.MinSurpriseCoins to @CoinCalculator.MaxSurpriseCoins. Badges and Detective cases give more when they are harder. Your coins, badges and stickers are saved only in this browser.</p>
 </section>
 </div>
 

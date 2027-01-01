@@ -24,7 +24,7 @@ public class Surprise
         get { return _opened.Task.IsCompleted; }
     }
 
-    // The cat waits for this, or until the time is over
+    // The cat waits for this
     public Task Opened
     {
         get { return _opened.Task; }

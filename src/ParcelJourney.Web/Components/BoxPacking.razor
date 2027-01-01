@@ -1,0 +1,192 @@
+@inject SoundPlayer Sounds
+@inject PageScroller Scroller
+
+<div class="sorting">
+    <div class="sorting-top">
+        <svg class="sorting-cat" viewBox="80 30 240 215" aria-hidden="true"><CourierHead Mood="Mood" /></svg>
+        <p class="sorting-message" role="status">@Message</p>
+    </div>
+
+    @if (!_isStarted)
+    {
+        <div class="quiz-buttons">
+            <button class="button button-main" type="button" @onclick="StartAsync">Start packing</button>
+            <button class="button button-light" type="button" @onclick="OnFinish">Skip</button>
+        </div>
+    }
+    else if (_isSent)
+    {
+        <div class="real-life">
+            <h3>In real life</h3>
+            <p>Parcels that go the same way travel together in one box. The box has its own label, so one scan tells you about every parcel inside. A weight limit keeps the box safe to lift.</p>
+        </div>
+        <button class="button button-main" type="button" @onclick="OnFinish">Continue</button>
+    }
+    else
+    {
+        <div class="box-table">
+            @foreach (var parcel in Game.Parcels)
+            {
+                @if (Game.IsPacked(parcel))
+                {
+                    <span @key="parcel" class="box-gap" aria-hidden="true"></span>
+                }
+                else
+                {
+                    <button @key="parcel" class="box-parcel @(parcel.IsYours ? "yours" : "")" type="button" aria-pressed="@(parcel == _chosen ? "true" : "false")" @onclick="() => ChooseAsync(parcel)">
+                        @if (parcel.IsYours)
+                        {
+                            <span class="sorting-yours">Yours!</span>
+                        }
+                        <strong>@parcel.City</strong>
+                        @parcel.Weight kg
+                    </button>
+                }
+            }
+        </div>
+        <div class="box-row @(Game.IsFinished ? "closed" : "")">
+            @for (var index = 0; index < Game.Boxes.Count; index++)
+            {
+                var box = Game.Boxes[index];
+
+                <div class="box @(box == _refusedBy ? "refused" : "")" @onanimationend="ClearRefused">
+                    <button class="box-pack" type="button" disabled="@Game.IsFinished" aria-label="Box @(index + 1), @box.Country.Name, @box.Weight of @ShippingBox.MaxWeight kg" @onclick="() => PackAsync(box)"></button>
+                    <div class="box-inside">
+                        @foreach (var parcel in box.Parcels)
+                        {
+                            @* With a chosen parcel, a tap here goes to the box *@
+                            <button @key="parcel" class="box-parcel @(parcel.IsYours ? "yours" : "")" type="button" style="--weight: @parcel.Weight" disabled="@(_chosen != null || Game.IsFinished)" aria-label="Take out @parcel.City, @parcel.Weight kg" @onclick="() => TakeOutAsync(parcel)">@parcel.Weight kg</button>
+                        }
+                    </div>
+                    <p class="box-label" aria-hidden="true"><span class="sorting-icon">@box.Country.Icon</span> @box.Country.Name <span class="box-weight">@box.Weight / @ShippingBox.MaxWeight kg</span></p>
+                </div>
+            }
+        </div>
+        @if (!Game.IsFinished)
+        {
+            <div class="box-end">
+                <p class="hint">Tap a packed parcel to take it out.</p>
+                <button class="button button-light" type="button" @onclick="OnFinish">Skip</button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    // Time to close the boxes and send them to the plane
+    private static readonly TimeSpan SendTime = TimeSpan.FromMilliseconds(2600);
+
+    private bool _isStarted;
+    private bool _isSent;
+    private BoxParcel? _chosen;
+    private ShippingBox? _refusedBy;
+    private CatMood _mood = CatMood.Waiting;
+    private string _comment = "Tap a parcel, then tap a box.";
+
+    [Parameter, EditorRequired]
+    public required BoxGame Game { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnFinish { get; set; }
+
+    private CatMood Mood
+    {
+        get { return Game.IsFinished ? CatMood.Happy : _mood; }
+    }
+
+    private string Message
+    {
+        get
+        {
+            if (!_isStarted)
+            {
+                return $"Time to pack! Put each parcel in a box for its country. One box can hold {ShippingBox.MaxWeight} kg.";
+            }
+
+            if (_isSent)
+            {
+                return GetFinalMessage();
+            }
+
+            return Game.IsFinished ? "All packed! Off to the plane." : _comment;
+        }
+    }
+
+    private string GetFinalMessage()
+    {
+        return Game.Score == Game.Parcels.Count
+            ? $"All {Game.Score} packed without a mistake! Can I keep one of the boxes?"
+            : $"{Game.Score} of {Game.Parcels.Count} packed without a mistake. I tested each box with a short nap.";
+    }
+
+    private async Task StartAsync()
+    {
+        _isStarted = true;
+
+        // Blazor draws the boxes only after this pause
+        await Task.Yield();
+        await Scroller.ShowAsync(".sorting");
+    }
+
+    private async Task ChooseAsync(BoxParcel parcel)
+    {
+        if (Game.IsPacked(parcel))
+        {
+            return;
+        }
+
+        // A second tap on the same parcel puts it down
+        _chosen = parcel == _chosen ? null : parcel;
+        _mood = CatMood.Waiting;
+        _comment = _chosen == null ? "Tap a parcel, then tap a box." : $"{(parcel.IsYours ? "This one is ours! " : "")}{parcel.City}, {parcel.Weight} kg. Which box?";
+
+        await Sounds.PlayAsync(Sound.Click);
+    }
+
+    private async Task PackAsync(ShippingBox box)
+    {
+        if (_chosen == null)
+        {
+            _comment = "Choose a parcel first.";
+            return;
+        }
+
+        var parcel = _chosen;
+        var weightBefore = box.Weight;
+        var result = Game.Pack(parcel, box);
+
+        _chosen = null;
+        _refusedBy = result == BoxResult.Packed ? null : box;
+        _mood = result == BoxResult.Packed ? CatMood.Happy : CatMood.Oops;
+        _comment = result switch
+        {
+            BoxResult.WrongCountry => $"Oops! {parcel.City} is in {parcel.Country.Name}, not in {box.Country.Name}.",
+            BoxResult.TooHeavy => $"Too heavy! {weightBefore} + {parcel.Weight} is more than {ShippingBox.MaxWeight} kg. Try another box.",
+            _ => parcel.IsYours ? "Ours is in. Have a good trip, little parcel!" : "It fits!"
+        };
+
+        await Sounds.PlayAsync(result == BoxResult.Packed ? Sound.Right : Sound.Wrong);
+
+        if (Game.IsFinished)
+        {
+            StateHasChanged();
+            await Task.Delay(SendTime);
+            _isSent = true;
+        }
+    }
+
+    private async Task TakeOutAsync(BoxParcel parcel)
+    {
+        Game.TakeOut(parcel);
+        _mood = CatMood.Waiting;
+        _comment = $"{parcel.City} is back on the table.";
+
+        await Sounds.PlayAsync(Sound.Click);
+    }
+
+    // The box can shake again after the next mistake
+    private void ClearRefused()
+    {
+        _refusedBy = null;
+    }
+}

@@ -16,6 +16,10 @@
     {
         <p class="hint">You sorted @Sorting.Score of @Sorting.Total parcels at the export hub.</p>
     }
+    @if (Boxes is { Score: > 0 })
+    {
+        <p class="hint">You packed @Boxes.Score of @Boxes.Parcels.Count parcels without a mistake at the export hub.</p>
+    }
     @if (Flight is { IsFinished: true })
     {
         <p class="hint">You brought @Flight.Coins of @Flight.Waves.Count(wave => wave.Contains(SkyThing.Coin)) coins from the clouds.</p>
@@ -54,6 +58,10 @@
     // Not finished when the player skipped the belt
     [Parameter]
     public SortingGame? Sorting { get; set; }
+
+    // Can be half packed when the player skipped the rest
+    [Parameter]
+    public BoxGame? Boxes { get; set; }
 
     // Not finished when the player skipped the flight
     [Parameter]

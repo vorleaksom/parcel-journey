@@ -14,18 +14,23 @@ public static class SortingCatalog
 
     public static readonly IReadOnlyList<Country> Countries = [Japan, France, Australia];
 
-    private static readonly SortingParcel[] Parcels =
+    public static readonly IReadOnlyList<SortingParcel> Parcels =
     [
         new("Tokyo", Japan),
         new("Osaka", Japan),
         new("Kyoto", Japan),
         new("Sapporo", Japan),
+        new("Nagoya", Japan),
         new("Paris", France),
         new("Lyon", France),
         new("Nice", France),
+        new("Bordeaux", France),
+        new("Toulouse", France),
         new("Sydney", Australia),
         new("Melbourne", Australia),
-        new("Perth", Australia)
+        new("Perth", Australia),
+        new("Brisbane", Australia),
+        new("Adelaide", Australia)
     ];
 
     // The player's own parcel comes last, when the belt is at its fastest

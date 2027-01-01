@@ -20,12 +20,16 @@ public class ProgressStore
     private const string UsedItemsKey = "parcel-journey-used-items";
     private const string StickersKey = "parcel-journey-stickers";
     private const string CitiesKey = "parcel-journey-cities";
+    private const string HubGameKey = "parcel-journey-hub-game";
+    private const string BoxesName = "boxes";
+    private const string BeltName = "belt";
 
     private readonly IJSInProcessRuntime _js;
     private readonly PlayerProgress _progress = new([], []);
     private readonly Wardrobe _wardrobe = new(0, [], []);
     private readonly StickerBook _stickerBook = new([]);
     private readonly TravelMap _travelMap = new([]);
+    private bool _isBoxTurn;
 
     public ProgressStore(IJSRuntime js)
     {
@@ -102,6 +106,21 @@ public class ProgressStore
         }
 
         return _travelMap;
+    }
+
+    // The belt and the boxes take turns at the export hub. The belt comes first
+    public bool TakeBoxTurn()
+    {
+        if (TryRead(HubGameKey, out var saved))
+        {
+            _isBoxTurn = saved.FirstOrDefault() == BoxesName;
+        }
+
+        var isBoxTurn = _isBoxTurn;
+        _isBoxTurn = !isBoxTurn;
+        Write(HubGameKey, [_isBoxTurn ? BoxesName : BeltName]);
+
+        return isBoxTurn;
     }
 
     public JourneyReward AddJourney(Journey journey, int gameCoins)
