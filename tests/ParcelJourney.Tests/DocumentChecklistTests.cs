@@ -71,10 +71,21 @@ public class DocumentChecklistTests
 
         Assert.Throws<InvalidOperationException>(checklist.MoveNext);
 
+        checklist.Toggle(DocumentCatalog.Invoice);
         checklist.Check();
 
         Assert.Throws<InvalidOperationException>(checklist.Check);
         Assert.Throws<InvalidOperationException>(() => checklist.Toggle(DocumentCatalog.Invoice));
+    }
+
+    [Test]
+    public void Check_WithoutAnyTick_ThrowsAndGivesNoPoints()
+    {
+        var checklist = new DocumentChecklist(DocumentCatalog.Scenarios);
+
+        Assert.Throws<InvalidOperationException>(checklist.Check);
+        Assert.That(checklist.IsChecked, Is.False);
+        Assert.That(checklist.Score, Is.Zero);
     }
 
     [Test]

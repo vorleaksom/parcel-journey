@@ -40,6 +40,11 @@ public class DocumentChecklist
         get { return CurrentScenario.Answers.Count(IsCorrect); }
     }
 
+    public bool HasTicks
+    {
+        get { return _ticked.Count > 0; }
+    }
+
     public bool IsChecked { get; private set; }
 
     public bool IsFinished { get; private set; }
@@ -74,6 +79,11 @@ public class DocumentChecklist
         if (IsChecked)
         {
             throw new InvalidOperationException("The answers are already checked.");
+        }
+
+        if (!HasTicks)
+        {
+            throw new InvalidOperationException("Tick at least one document first.");
         }
 
         IsChecked = true;

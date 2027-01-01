@@ -60,7 +60,9 @@ public class PlayerProgressTests
 
         while (!checklist.IsFinished)
         {
-            foreach (var answer in checklist.CurrentScenario.Answers.Where(answer => isPerfect && answer.Need == DocumentNeed.Needed))
+            var needed = checklist.CurrentScenario.Answers.Where(answer => answer.Need == DocumentNeed.Needed).ToList();
+
+            foreach (var answer in isPerfect ? needed : needed.Take(1))
             {
                 checklist.Toggle(answer.Document);
             }

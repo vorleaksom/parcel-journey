@@ -68,7 +68,19 @@
         }
         else
         {
-            <button class="button button-main" type="button" @onclick="CheckAsync">Check my documents</button>
+            @if (_isTickMissing && !_checklist.HasTicks)
+            {
+                <div class="officer-row">
+                    <OfficerCat Mood="CatMood.Waiting" />
+                    <div class="check almost" role="status">
+                        <strong>Tick at least one document first.</strong>
+                        <p>I can't check an empty desk.</p>
+                    </div>
+                </div>
+            }
+            <div class="quiz-buttons">
+                <button class="button button-main" type="button" @onclick="CheckAsync">Check my documents</button>
+            </div>
         }
     }
 
@@ -80,6 +92,7 @@
 
     private DocumentChecklist _checklist = new(DocumentCatalog.Scenarios);
     private IReadOnlyList<Badge> _newBadges = [];
+    private bool _isTickMissing;
 
     private bool HasGoodScore
     {
@@ -93,6 +106,13 @@
 
     private async Task CheckAsync()
     {
+        _isTickMissing = !_checklist.HasTicks;
+
+        if (_isTickMissing)
+        {
+            return;
+        }
+
         _checklist.Check();
 
         await Sounds.PlayAsync(IsPerfect ? Sound.Stamp : Sound.Wrong);
