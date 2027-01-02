@@ -13,7 +13,7 @@ public enum ShopPlace
 // Coins cannot buy a prize
 public record ShopItem(string Name, ShopPlace Place, int Price, string Comment, bool IsPrize = false)
 {
-    private const int FancyPrice = 95;
+    private const int FancyPrice = 220;
 
     public bool IsFree
     {

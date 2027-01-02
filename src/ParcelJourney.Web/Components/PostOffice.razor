@@ -1,0 +1,342 @@
+@inject SoundPlayer Sounds
+@inject PageScroller Scroller
+
+<section class="office" aria-label="Num Num's post office">
+    <div class="office-wall">
+        <div class="office-talk" role="status"><p class="bubble" @key="_comment">@_comment</p></div>
+        <OfficeScene City="Destination" ItemName="@_item?.Name" HasStrongBox="GetOption(PackingMistake.ThinBox)?.IsCareful" Description="@GetChosenLabel(PackingMistake.VagueDescription)" Address="@GetChosenLabel(PackingMistake.ShortAddress)" IsExpress="_service == DeliveryService.Express" IsStamped="_isSending" IsLeaving="_isLeaving" ChoiceCount="_choiceCount" />
+    </div>
+
+    <div class="office-counter">
+        <h2 tabindex="-1" @ref="_question">@GetQuestion()</h2>
+
+        <div class="office-choices" @key="_step">
+            @switch (_step)
+            {
+                case OfficeStep.City:
+                    @foreach (var city in DestinationCatalog.All)
+                    {
+                        var isOpen = Map.IsOpen(city);
+
+                        <button type="button" class="@(isOpen ? "" : "closed")" aria-pressed="@GetPressed(_isCityChosen && city == Destination)" aria-label="@(isOpen ? city.City : $"{city.City} is closed, show how to open it")" @onclick="() => ChooseCityAsync(city)">
+                            <svg class="office-city" viewBox="0 8 160 198" aria-hidden="true"><CityLandmark City="city" /></svg>
+                            @if (!isOpen)
+                            {
+                                <span class="office-lock" aria-hidden="true">🔒</span>
+                            }
+                            <strong>@city.City</strong>
+                        </button>
+                    }
+                    break;
+
+                case OfficeStep.Item:
+                    @foreach (var item in Items)
+                    {
+                        <button type="button" aria-pressed="@GetPressed(item == _item)" @onclick="() => ChooseItemAsync(item)"><OfficePicture Name="@item.Name" /><strong>@item.Label</strong></button>
+                    }
+                    break;
+
+                case OfficeStep.Speed:
+                    @foreach (var service in Services)
+                    {
+                        <button type="button" aria-pressed="@GetPressed(service == _service)" @onclick="() => ChooseServiceAsync(service)">
+                            <OfficePicture Name="@(service == DeliveryService.Express ? "express" : "standard")" />
+                            <strong>@service.Name</strong>
+                            <span>$@service.Price, @service.PromisedDays days</span>
+                        </button>
+                    }
+                    break;
+
+                case OfficeStep.Send:
+                    <button type="button" class="office-send" aria-label="Send parcel to @Destination.City" disabled="@_isSending" @onclick="SendAsync">SEND</button>
+                    break;
+
+                default:
+                    var choice = PackingChoices[_step];
+                    @foreach (var option in choice.Options)
+                    {
+                        <button type="button" data-choice="@(option.IsCareful ? "careful" : "careless")" aria-pressed="@GetPressed(GetOption(choice.Mistake) == option)" @onclick="() => ChoosePackingAsync(choice.Mistake, option)"><OfficePicture Name="@(option.Picture ?? _item!.Name)" /><strong>@GetLabel(option)</strong></button>
+                    }
+                    break;
+            }
+        </div>
+
+        @if (_step == OfficeStep.City)
+        {
+            <button class="office-map" type="button" @onclick="() => OnOpenMap.InvokeAsync(null)"><span aria-hidden="true">🗺️</span> Open the map</button>
+        }
+        else
+        {
+            <p class="office-note">@GetNote()</p>
+        }
+
+        <ol class="office-steps">
+            @foreach (var step in Questions)
+            {
+                <li><button type="button" class="@(IsDone(step) ? "done" : "")" aria-current="@(step == _step ? "step" : null)" aria-label="@GetStepLabel(step)" disabled="@(_isSending || !CanOpen(step))" @onclick="() => OpenStepAsync(step)"><span aria-hidden="true">@GetStepIcon(step)</span></button></li>
+            }
+        </ol>
+    </div>
+</section>
+
+@code {
+    private enum OfficeStep
+    {
+        City,
+        Item,
+        Box,
+        Description,
+        Address,
+        Speed,
+        Send
+    }
+
+    private record Item(string Icon, string Label, string Name, string Description, string Comment);
+
+    private record PackingOption(bool IsCareful, string Icon, string? Picture, string Label, string Comment);
+
+    private record PackingChoice(PackingMistake Mistake, string Question, PackingOption[] Options);
+
+    // The careful description is different for each item
+    private static readonly PackingOption ClearDescription = new(true, "🏷️", null, "", "Now customs knows what it is.");
+
+    private static readonly TimeSpan StampTime = TimeSpan.FromMilliseconds(750);
+    private static readonly TimeSpan LeavingTime = TimeSpan.FromMilliseconds(900);
+
+    private static readonly Item[] Items =
+    [
+        new("🧶", "Cat toy", "cat toy", "Wool cat toy", "A cat toy? Let me test it first."),
+        new("📚", "Book", "book", "Paper cookbook", "A book! I promise not to sleep on it."),
+        new("🎧", "Headphones", "headphones", "Wireless headphones", "Headphones? They don't fit my ears."),
+        new("☕", "Coffee", "coffee", "Roasted coffee beans", "Coffee! Who needs a nap now?")
+    ];
+
+    private static readonly Dictionary<OfficeStep, PackingChoice> PackingChoices = new()
+    {
+        [OfficeStep.Box] = new PackingChoice(PackingMistake.ThinBox, "Which box?",
+        [
+            new PackingOption(false, "🛍️", "thin", "Thin box", "A thin box? Brave."),
+            new PackingOption(true, "📦", "strong", "Strong box", "A strong box! I could nap in it.")
+        ]),
+        [OfficeStep.Description] = new PackingChoice(PackingMistake.VagueDescription, "What do you write on the label?",
+        [
+            ClearDescription,
+            new PackingOption(false, "🎁", "gift", "Gift", "\"Gift\"? Officer Cat won't like that.")
+        ]),
+        [OfficeStep.Address] = new PackingChoice(PackingMistake.ShortAddress, "Which address?",
+        [
+            new PackingOption(false, "✏️", "street", "Street only", "Only the street? I'll have to guess the door."),
+            new PackingOption(true, "🏠", "full", "Full address", "A full address. Easy delivery!")
+        ])
+    };
+
+    private static readonly DeliveryService[] Services = [DeliveryService.Standard, DeliveryService.Express];
+
+    private static readonly OfficeStep[] Questions = Enum.GetValues<OfficeStep>().Where(step => step != OfficeStep.Send).ToArray();
+
+    private readonly Dictionary<PackingMistake, PackingOption> _packing = [];
+
+    private ElementReference _question;
+    private OfficeStep _step = OfficeStep.City;
+    private bool _isCityChosen;
+    private Item? _item;
+    private DeliveryService? _service;
+    private string _comment = "Hi, I'm Num Num! Where should I go today?";
+    private int _choiceCount;
+    private bool _isSending;
+    private bool _isLeaving;
+
+    [Parameter, EditorRequired]
+    public required Destination Destination { get; set; }
+
+    [Parameter]
+    public EventCallback<Destination> DestinationChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TravelMap Map { get; set; }
+
+    // With a closed city when the player wants to know how to open it
+    [Parameter, EditorRequired]
+    public EventCallback<Destination?> OnOpenMap { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Parcel> OnSend { get; set; }
+
+    // The player can also choose the city on the map
+    public async Task ConfirmCityAsync()
+    {
+        _isCityChosen = true;
+        await GoOnAsync(Destination.Comment);
+        StateHasChanged();
+    }
+
+    private static string GetPressed(bool isChosen)
+    {
+        return isChosen ? "true" : "false";
+    }
+
+    private bool IsDone(OfficeStep step)
+    {
+        return step switch
+        {
+            OfficeStep.City => _isCityChosen,
+            OfficeStep.Item => _item != null,
+            OfficeStep.Speed => _service != null,
+            OfficeStep.Send => false,
+            _ => GetOption(PackingChoices[step].Mistake) != null
+        };
+    }
+
+    private OfficeStep GetNextStep()
+    {
+        return Enum.GetValues<OfficeStep>().First(step => !IsDone(step));
+    }
+
+    private bool CanOpen(OfficeStep step)
+    {
+        return step <= GetNextStep();
+    }
+
+    private string GetStepIcon(OfficeStep step)
+    {
+        if (!IsDone(step))
+        {
+            return "";
+        }
+
+        return step switch
+        {
+            OfficeStep.City => Destination.Country.Icon,
+            OfficeStep.Item => _item!.Icon,
+            OfficeStep.Speed => _service == DeliveryService.Express ? "⚡" : "🚚",
+            _ => GetOption(PackingChoices[step].Mistake)!.Icon
+        };
+    }
+
+    private string GetStepLabel(OfficeStep step)
+    {
+        var name = step == OfficeStep.Description ? "label" : step.ToString().ToLowerInvariant();
+
+        if (!IsDone(step))
+        {
+            return $"Choose the {name}";
+        }
+
+        var chosen = step switch
+        {
+            OfficeStep.City => Destination.City,
+            OfficeStep.Item => _item!.Label,
+            OfficeStep.Speed => _service!.Name,
+            _ => GetLabel(GetOption(PackingChoices[step].Mistake)!)
+        };
+
+        return $"Change the {name}: {chosen}";
+    }
+
+    private string GetQuestion()
+    {
+        return _step switch
+        {
+            OfficeStep.City => "Where to?",
+            OfficeStep.Item => "What are you sending?",
+            OfficeStep.Speed => "How fast?",
+            OfficeStep.Send => $"Ready for {Destination.City}!",
+            _ => PackingChoices[_step].Question
+        };
+    }
+
+    private string GetNote()
+    {
+        return _step switch
+        {
+            OfficeStep.Speed => "Express customers get unhappy faster when a parcel is late.",
+            OfficeStep.Send => "Want to change something? Tap its picture below.",
+            _ => ""
+        };
+    }
+
+    private PackingOption? GetOption(PackingMistake mistake)
+    {
+        return _packing.GetValueOrDefault(mistake);
+    }
+
+    private string GetLabel(PackingOption option)
+    {
+        return option == ClearDescription ? _item!.Description : option.Label;
+    }
+
+    private string? GetChosenLabel(PackingMistake mistake)
+    {
+        var option = GetOption(mistake);
+
+        return option == null ? null : GetLabel(option);
+    }
+
+    private async Task ChooseCityAsync(Destination city)
+    {
+        if (!Map.IsOpen(city))
+        {
+            await OnOpenMap.InvokeAsync(city);
+
+            return;
+        }
+
+        await DestinationChanged.InvokeAsync(city);
+        _isCityChosen = true;
+        await GoOnAsync(city.Comment);
+    }
+
+    private async Task ChooseItemAsync(Item item)
+    {
+        _item = item;
+        await GoOnAsync(item.Comment);
+    }
+
+    private async Task ChoosePackingAsync(PackingMistake mistake, PackingOption option)
+    {
+        _packing[mistake] = option;
+        await GoOnAsync(option.Comment);
+    }
+
+    private async Task ChooseServiceAsync(DeliveryService service)
+    {
+        _service = service;
+        await GoOnAsync(service == DeliveryService.Express ? "Express? I need my sunglasses." : "No rush. I like the view.");
+    }
+
+    private async Task GoOnAsync(string comment)
+    {
+        _comment = comment;
+        _choiceCount++;
+        await Sounds.PlayAsync(Sound.Click);
+        await OpenStepAsync(GetNextStep());
+    }
+
+    // The chosen button disappears, so the keyboard and the screen reader continue at the new question
+    private async Task OpenStepAsync(OfficeStep step)
+    {
+        _step = step;
+        await _question.FocusAsync(preventScroll: true);
+    }
+
+    private async Task SendAsync()
+    {
+        _isSending = true;
+        _comment = "Here we go!";
+        await Scroller.ShowAsync(".office-wall");
+        await Sounds.PlayAsync(Sound.Stamp);
+        await Task.Delay(StampTime);
+
+        // The cat runs away with the parcel before the journey starts
+        _isLeaving = true;
+        StateHasChanged();
+        await Task.Delay(LeavingTime);
+
+        var parcel = new Parcel(_item!.Name, _service!)
+        {
+            Destination = Destination,
+            Mistakes = _packing.Where(choice => !choice.Value.IsCareful).Select(choice => choice.Key).ToList()
+        };
+        await OnSend.InvokeAsync(parcel);
+    }
+}

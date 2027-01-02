@@ -18,8 +18,8 @@
 
     @if (_travelMap != null)
     {
-        <ParcelForm Map="_travelMap" @bind-Destination="_destination" OnOpenMap="OpenMapAsync" OnSend="SendAsync" />
-        <WorldMap Map="_travelMap" @bind-Selected="_destination" @ref="_worldMap" />
+        <PostOffice Map="_travelMap" @bind-Destination="_destination" OnOpenMap="OpenMapAsync" OnSend="SendAsync" @ref="_postOffice" />
+        <WorldMap Map="_travelMap" @bind-Selected="_destination" OnConfirm="ConfirmCityAsync" @ref="_worldMap" />
     }
 
     @if (_progress != null)
@@ -128,6 +128,7 @@ else
     private StickerBook? _stickerBook;
     private TravelMap? _travelMap;
     private WorldMap? _worldMap;
+    private PostOffice? _postOffice;
     private Destination _destination = DestinationCatalog.Tokyo;
     private PlayerProgress? _progress;
     private Wardrobe? _wardrobe;
@@ -349,6 +350,14 @@ else
         if (_worldMap != null)
         {
             await _worldMap.OpenAsync(closedCity);
+        }
+    }
+
+    private async Task ConfirmCityAsync()
+    {
+        if (_postOffice != null)
+        {
+            await _postOffice.ConfirmCityAsync();
         }
     }
 

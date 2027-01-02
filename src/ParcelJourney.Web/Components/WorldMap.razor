@@ -69,7 +69,7 @@
             </div>
         </div>
         <div class="quiz-buttons">
-            <button class="button button-main">@(_closedCity == null ? $"Go to {Selected.City}" : "Back to Num Num")</button>
+            <button class="button button-main" @onclick="ConfirmAsync">@(_closedCity == null ? $"Go to {Selected.City}" : "Back to Num Num")</button>
         </div>
         <button class="map-close" aria-label="Close the map">✕</button>
     </form>
@@ -103,6 +103,10 @@
 
     [Parameter]
     public EventCallback<Destination> SelectedChanged { get; set; }
+
+    // The player closed the map with the button that goes to the city
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
 
     // A closed city shows how to open it, but the parcel does not go there
     private Destination Shown
@@ -163,6 +167,16 @@
     private string GetLabel(Destination city)
     {
         return Map.IsOpen(city) ? $"Send the parcel to {city.City}" : $"{city.City} is closed, show how to open it";
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (_closedCity == null)
+        {
+            // The page can take the focus only after the map is closed
+            await Task.Yield();
+            await OnConfirm.InvokeAsync();
+        }
     }
 
     private async Task ChooseAsync(Destination city)

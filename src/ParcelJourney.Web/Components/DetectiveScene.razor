@@ -1,0 +1,40 @@
+<svg class="detective-scene" viewBox="0 0 260 200" aria-hidden="true">
+    <rect class="office-wood" x="6" y="14" width="66" height="86" rx="6" />
+    <rect class="night-sky" x="12" y="20" width="54" height="74" rx="2" />
+    <circle class="night-moon" cx="48" cy="40" r="10" />
+    <path class="night-stars" d="M22 34h.1M30 52h.1M22 66h.1" />
+    <path class="night-city" d="M12 94V74h12v-8h12v12h10V68h12v10h8v16Z" />
+    <path class="lamp-light" d="M206 58 172 200h84L230 58Z" />
+    <path class="lamp-arm" d="M218 0v36" />
+    <path class="lamp-shade" d="M206 34h24l12 26h-48Z" />
+    <g class="@MoodClass detective-cat" @key="Mood">
+        <g transform="translate(14 8) scale(0.58)">
+            <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+            <CatHead Mood="Mood" />
+            <path class="hat" d="M130 90Q122 36 200 30Q278 36 270 90Z" />
+            <path class="hat-line" d="M200 32V88M160 38q-10 26-8 50M240 38q10 26 8 50M132 64q68-18 136 0" />
+            <path class="hat-brim" d="M108 100q92-34 184 0q-10 10-24 6q-68-18-136 0q-14 4-24-6Z" />
+            <path class="hat-brim" d="M200 32q-22-16-26-2t26 6q22 8 26-4t-26-4Z" />
+            <path class="lens-handle" d="m273 180 26 32" />
+            <circle class="lens" cx="244" cy="148" r="40" />
+        </g>
+    </g>
+</svg>
+
+@code {
+    [Parameter]
+    public CatMood Mood { get; set; }
+
+    private string MoodClass
+    {
+        get
+        {
+            return Mood switch
+            {
+                CatMood.Happy => "officer-jump",
+                CatMood.Worried or CatMood.Oops => "officer-shake",
+                _ => "officer-wait"
+            };
+        }
+    }
+}

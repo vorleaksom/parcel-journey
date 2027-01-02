@@ -1,0 +1,102 @@
+@* A phone shows only the middle of the room, and a wide screen also shows the shelves and the van *@
+<svg class="office-scene @(IsLeaving ? "leaving" : "")" viewBox="0 0 480 250" aria-hidden="true">
+    @foreach (var x in ShelfPlaces)
+    {
+        <g transform="translate(@x 0)">
+            <path class="office-wood" d="M0 92h130v8H0ZM0 158h130v8H0Z" />
+            <path class="box" d="M10 62h30v30H10ZM46 50h40v42H46ZM12 124h46v34H12ZM92 128h28v30H92Z" />
+            <g transform="translate(108 74) scale(0.72)"><ItemPicture Name="cat toy" /></g>
+            <g transform="translate(75 141) scale(0.66)"><ItemPicture Name="book" /></g>
+        </g>
+    }
+
+    <rect class="office-wood" x="6" y="30" width="148" height="168" rx="8" />
+    <svg x="14" y="38" width="132" height="152" viewBox="0 8 160 184" preserveAspectRatio="xMidYMax slice">
+        <rect class="sky" y="-40" width="160" height="260" />
+        <g class="office-view" @key="City">
+            <path class="cloud" d="M14 52a14 14 0 0 1 27-6 11 11 0 0 1 18 13H18a7 7 0 0 1-4-7ZM112 86a11 11 0 0 1 21-4 9 9 0 0 1 14 10h-32a6 6 0 0 1-3-6Z" />
+            <g transform="translate(0 2)"><CityLandmark City="City" /></g>
+        </g>
+        <rect class="ground" y="182" width="160" height="20" />
+    </svg>
+    <rect class="office-wood" x="0" y="190" width="160" height="12" rx="4" />
+
+    <rect class="office-wood" x="496" y="62" width="196" height="142" rx="8" />
+    <svg x="504" y="70" width="180" height="134" viewBox="102 58 290 216" preserveAspectRatio="xMidYMax slice">
+        <rect class="sky" x="0" y="0" width="480" height="300" />
+        <rect class="ground" y="200" width="480" height="80" />
+        <CatVan Look="Wardrobe?.GetUsed(ShopPlace.Van)" />
+    </svg>
+
+    <rect class="office-sign" x="322" y="20" width="150" height="32" rx="8" />
+    @SignText
+
+    <g class="office-run">
+        <g class="cat-jump" @key="ChoiceCount">
+            <g transform="translate(120 24) scale(0.6)">
+                <CourierCape />
+                <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                <CourierSuit />
+                <CourierHead Mood="@(IsLeaving ? CatMood.Happy : CatMood.Waiting)" HasGlasses="IsExpress" />
+            </g>
+        </g>
+    </g>
+
+    <rect class="office-top" x="-600" y="216" width="1680" height="120" />
+
+    <g class="office-run">
+        <ellipse class="cat-paw" cx="196" cy="220" rx="14" ry="10" />
+        <ellipse class="cat-paw" cx="284" cy="220" rx="14" ry="10" />
+        @if (ItemName == null)
+        {
+            <g class="office-bell">
+                <path class="gold" d="M374 222a25 25 0 0 1 50 0Z" /><circle class="gold" cx="399" cy="194" r="4" />
+                <rect class="office-bell-base" x="368" y="221" width="62" height="8" rx="4" />
+            </g>
+        }
+        else
+        {
+            <g transform="translate(322 122)">
+                <OfficeParcel ItemName="@ItemName" HasStrongBox="HasStrongBox" Description="@Description" Address="@Address" IsExpress="IsExpress" IsStamped="IsStamped" />
+            </g>
+        }
+    </g>
+</svg>
+
+@code {
+    // Razor keeps the text tag for itself, so the SVG text is added as markup
+    private static readonly MarkupString SignText = new("<text class=\"office-sign-text\" x=\"397\" y=\"41\">NUM NUM POST</text>");
+
+    private static readonly int[] ShelfPlaces = [-300, -146, 714, 868];
+
+    [Parameter, EditorRequired]
+    public required Destination City { get; set; }
+
+    [Parameter]
+    public string? ItemName { get; set; }
+
+    [Parameter]
+    public bool? HasStrongBox { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public string? Address { get; set; }
+
+    [Parameter]
+    public bool IsExpress { get; set; }
+
+    [Parameter]
+    public bool IsStamped { get; set; }
+
+    [Parameter]
+    public bool IsLeaving { get; set; }
+
+    // The cat jumps again each time this number changes
+    [Parameter]
+    public int ChoiceCount { get; set; }
+
+    [CascadingParameter]
+    public Wardrobe? Wardrobe { get; set; }
+}

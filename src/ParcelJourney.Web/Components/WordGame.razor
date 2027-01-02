@@ -187,9 +187,14 @@ else
     {
         get
         {
-            return IsLastTry
-                ? "Last try! A wrong word never takes your coins."
-                : $"{WordPuzzle.MaxTries - Puzzle.Misses} tries left. A letter costs one try, but never your coins.";
+            if (IsLastTry)
+            {
+                return "Last try! A wrong word never takes your coins.";
+            }
+
+            var price = _isKnown ? "A letter costs one try." : "A letter costs one try, so this word gives one coin less.";
+
+            return $"{WordPuzzle.MaxTries - Puzzle.Misses} tries left. {price}";
         }
     }
 

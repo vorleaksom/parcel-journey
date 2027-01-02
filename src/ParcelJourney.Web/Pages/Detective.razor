@@ -10,7 +10,13 @@
         <h1>Find the missing parcel</h1>
         <CoinCount />
     </div>
-    <p>A customer is waiting. Follow the clues and find out what happened.</p>
+    <div class="case-top">
+        <p>A customer is waiting. Follow the clues and find out what happened.</p>
+        <div class="case-count">
+            <progress value="@SolvedCount" max="@CaseCatalog.All.Count" aria-hidden="true"></progress>
+            <span>@SolvedCount of @CaseCatalog.All.Count cases solved</span>
+        </div>
+    </div>
 </section>
 
 @if (_desk.Waiting.Count > 0)
@@ -58,7 +64,6 @@
                 <h3>In real life</h3>
                 <p>@Case.RealLife</p>
             </div>
-            <p class="hint">You solved @SolvedCount of @CaseCatalog.All.Count cases.</p>
             <div class="quiz-buttons">
                 <button class="button button-main" type="button" @onclick="OpenNextCaseAsync">Next case</button>
                 <a class="button button-light" href="shop">Visit Num Num's shop</a>
@@ -68,106 +73,115 @@
 }
 else
 {
-    <div class="case" @key="Current">
-        <section class="card case-files">
-            <div class="case-customer">
-                <svg viewBox="84 14 232 228" aria-hidden="true"><CustomerCat Name="@Case.Customer" Mood="CatMood.Worried" /></svg>
-                <p><strong>@Case.Customer</strong> @Case.Story</p>
+    <section class="office case-office" aria-label="Detective Cat's office" @key="Current">
+        <div class="office-wall case-wall">
+            <div class="case-detective">
+                <div class="office-talk" role="status"><p class="bubble" @key="_message">@_message</p></div>
+                <CasePaws Count="Current.PawsLeft" />
+                <DetectiveScene Mood="_mood" />
             </div>
-            <dl class="case-facts">
-                <div><dt>Inside</dt><dd>@Case.Item</dd></div>
-                <div><dt>Weight</dt><dd>@Case.Weight</dd></div>
-                <div><dt>Going to</dt><dd>@Case.Address, @Case.City</dd></div>
-            </dl>
-            @if (Current.IsLastScanFound)
-            {
-                <h2>Tracking</h2>
-                <ol class="case-scans found">
-                    @foreach (var scan in Current.Scans)
-                    {
-                        <li @key="scan"><span class="scan-time">Day @scan.Day, @scan.Time</span> <strong>@scan.Place</strong> <span>@scan.Text</span></li>
-                    }
-                </ol>
-            }
-            else
-            {
-                <h2>1. Where was the parcel last seen?</h2>
-                <p class="hint">Workers scan the parcel at every stop. Tap the latest one.</p>
-                <ul class="case-scans">
-                    @foreach (var scan in Current.Scans)
-                    {
-                        <li @key="scan"><button type="button" @onclick="() => FindLastScanAsync(scan)"><span class="scan-time">Day @scan.Day, @scan.Time</span> <strong>@scan.Place</strong> <span>@scan.Text</span></button></li>
-                    }
-                </ul>
-                <p class="hint" role="status">@_scanMessage</p>
-            }
-        </section>
 
-        <section class="card case-board">
-            <div class="case-ask">
-                <DetectiveCat Mood="_mood" />
-                <div>
-                    <p class="case-talk" role="status">@_message</p>
-                    <CasePaws Count="Current.PawsLeft" />
+            <div class="case-board">
+                <div class="pin case-file">
+                    <svg viewBox="84 14 232 228" aria-hidden="true"><CustomerCat Name="@Case.Customer" Mood="CatMood.Worried" /></svg>
+                    <p><strong>@Case.Customer</strong> @Case.Story</p>
+                    <dl class="case-facts">
+                        <div><dt>Inside</dt><dd>@Case.Item</dd></div>
+                        <div><dt>Weight</dt><dd>@Case.Weight</dd></div>
+                        <div><dt>Going to</dt><dd>@Case.Address, @Case.City</dd></div>
+                    </dl>
                 </div>
-            </div>
 
+                @if (Current.IsLastScanFound)
+                {
+                    <div class="pin case-tracking">
+                        <h3>Tracking</h3>
+                        <ol>
+                            @foreach (var scan in Current.Scans)
+                            {
+                                <li @key="scan"><span class="scan-time">Day @scan.Day, @scan.Time</span> <strong>@scan.Place</strong> <span>@scan.Text</span></li>
+                            }
+                        </ol>
+                    </div>
+                }
+                else
+                {
+                    <div class="case-empty" aria-hidden="true">?</div>
+                }
+
+                @foreach (var check in Current.Checks)
+                {
+                    var isNewest = check == Current.Checks[^1];
+
+                    <div class="pin case-clue @(isNewest ? "newest" : "")" role="@(isNewest ? "status" : null)" @key="check">
+                        <CluePicture Check="check" Case="Case" />
+                        <p>@Case.Clues[check]</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="office-counter case-desk">
             @if (Current.IsSolved)
             {
                 <div class="case-found">
                     <p class="clue-stamp">Found!</p>
                     <p>@Case.Found</p>
                 </div>
-                <h2>4. How do you help @Case.Customer?</h2>
-                <div class="case-helps">
-                    @foreach (var choice in _helps)
-                    {
-                        <button class="button button-light" type="button" @onclick="() => HelpAsync(choice)">@choice.Text</button>
-                    }
-                </div>
             }
-            else
-            {
-                <h2>2. Look for clues <small>Each one costs a paw</small></h2>
-                <div class="case-checks">
-                    @foreach (var check in Enum.GetValues<ParcelCheck>())
-                    {
-                        <button class="@(Current.Checks.Contains(check) ? "done" : "")" type="button" disabled="@(!Current.CanCheck(check))" @onclick="() => CheckAsync(check)"><span aria-hidden="true">@GetIcon(check)</span> @GetText(check)</button>
-                    }
-                </div>
 
-                @if (Current.Checks.Count > 0)
+            <h2 tabindex="-1" @ref="_question">@Question <small>@QuestionNote</small></h2>
+
+            <div class="office-choices case-choices" @key="Step">
+                @switch (Step)
                 {
-                    var newest = Current.Checks[^1];
+                    case CaseStep.LastScan:
+                        @foreach (var scan in Current.Scans)
+                        {
+                            <button @key="scan" type="button" class="case-scan" @onclick="() => FindLastScanAsync(scan)"><span class="scan-time">Day @scan.Day, @scan.Time</span> <strong>@scan.Place</strong> <span>@scan.Text</span></button>
+                        }
+                        break;
 
-                    <div class="case-clue" role="status" @key="newest">
-                        <CluePicture Check="newest" Case="Case" />
-                        <p>@Case.Clues[newest]</p>
-                    </div>
-                    @if (Current.Checks.Count > 1)
-                    {
-                        <ul class="case-notes" aria-label="Your other clues">
-                            @foreach (var check in Current.Checks.SkipLast(1))
-                            {
-                                <li><span aria-hidden="true">@GetIcon(check)</span> <span>@Case.Clues[check]</span></li>
-                            }
-                        </ul>
-                    }
+                    case CaseStep.Clues:
+                        @foreach (var check in Enum.GetValues<ParcelCheck>())
+                        {
+                            <button type="button" disabled="@(!Current.CanCheck(check))" @onclick="() => CheckAsync(check)"><span class="case-icon" aria-hidden="true">@(Current.Checks.Contains(check) ? "✓" : GetIcon(check))</span><strong>@GetText(check)</strong></button>
+                        }
+                        break;
 
-                    <h2>3. What happened to the parcel? <small>A wrong answer costs a paw</small></h2>
-                    <div class="case-fates">
+                    case CaseStep.Answer:
                         @foreach (var fate in Enum.GetValues<ParcelFate>())
                         {
-                            <button class="button button-light" type="button" disabled="@Current.WrongAnswers.Contains(fate)" @onclick="() => AnswerAsync(fate)">@GetFateText(fate)</button>
+                            <button type="button" disabled="@Current.WrongAnswers.Contains(fate)" @onclick="() => AnswerAsync(fate)"><FatePicture Fate="fate" /><strong>@GetFateText(fate)</strong></button>
                         }
-                    </div>
-                    <p class="case-wrong" role="status">@_answerMessage</p>
-                }
+                        break;
 
-                <p class="case-skip">Stuck? <button type="button" @onclick="SkipAsync">Try another case</button></p>
+                    default:
+                        @foreach (var choice in _helps)
+                        {
+                            <button type="button" class="case-help" @onclick="() => HelpAsync(choice)"><strong>@choice.Text</strong></button>
+                        }
+                        break;
+                }
+            </div>
+
+            @if (!Current.IsSolved)
+            {
+                <p class="case-note" role="status">@_note</p>
+                <div class="case-moves">
+                    @if (Step == CaseStep.Clues && Current.CanAnswer)
+                    {
+                        <button class="button button-main" type="button" @onclick="() => OpenAnswersAsync(true)">I know what happened!</button>
+                    }
+                    else if (Step == CaseStep.Answer && Current.PawsLeft > 0)
+                    {
+                        <button class="button button-main" type="button" @onclick="() => OpenAnswersAsync(false)">Look for one more clue</button>
+                    }
+                    <p class="case-skip">Stuck? <button type="button" @onclick="SkipAsync">Try another case</button></p>
+                </div>
             }
-        </section>
-    </div>
+        </div>
+    </section>
 }
 
 @if (_progress != null)
@@ -178,6 +192,14 @@ else
 }
 
 @code {
+    private enum CaseStep
+    {
+        LastScan,
+        Clues,
+        Answer,
+        Help
+    }
+
     private static readonly CaseReward NoReward = new([], 0);
 
     private CaseDesk _desk = null!;
@@ -186,8 +208,9 @@ else
     private PlayerProgress? _progress;
     private CatMood _mood;
     private string _message = "";
-    private string _scanMessage = "";
-    private string _answerMessage = "";
+    private string _note = "";
+    private bool _isAnswering;
+    private ElementReference _question;
 
     private Investigation Current
     {
@@ -197,6 +220,52 @@ else
     private DetectiveCase Case
     {
         get { return Current.Case; }
+    }
+
+    private CaseStep Step
+    {
+        get
+        {
+            if (!Current.IsLastScanFound)
+            {
+                return CaseStep.LastScan;
+            }
+
+            if (Current.IsSolved)
+            {
+                return CaseStep.Help;
+            }
+
+            return _isAnswering || Current.PawsLeft == 0 ? CaseStep.Answer : CaseStep.Clues;
+        }
+    }
+
+    private string Question
+    {
+        get
+        {
+            return Step switch
+            {
+                CaseStep.LastScan => "Where was the parcel last seen?",
+                CaseStep.Clues => "Where do we look for a clue?",
+                CaseStep.Answer => "What happened to the parcel?",
+                _ => $"How do you help {Case.Customer}?"
+            };
+        }
+    }
+
+    private string QuestionNote
+    {
+        get
+        {
+            return Step switch
+            {
+                CaseStep.LastScan => "Tap the latest scan",
+                CaseStep.Clues => "Each clue costs a paw",
+                CaseStep.Answer => Current.PawsLeft == 0 ? "This is your last guess" : "A wrong answer costs a paw",
+                _ => ""
+            };
+        }
     }
 
     private int SolvedCount
@@ -232,8 +301,8 @@ else
         _helps = Case.Helps.ToArray();
         Random.Shared.Shuffle(_helps);
         _reward = NoReward;
-        _answerMessage = "";
-        _scanMessage = "";
+        _note = "";
+        _isAnswering = false;
 
         if (Current.IsLastScanFound)
         {
@@ -241,14 +310,14 @@ else
             return;
         }
 
-        Say(CatMood.Waiting, "I'm Detective Cat. First, where was the parcel last seen? Tap the latest scan.");
+        Say(CatMood.Waiting, "I'm Detective Cat. Workers scan a parcel at every stop.");
     }
 
     private async Task OpenNextCaseAsync()
     {
         _desk.OpenNext(Store.LoadProgress().SolvedCaseTitles);
         ShowCase();
-        await ShowAsync(".case-files");
+        await ShowAsync(".case-office");
     }
 
     private async Task SkipAsync()
@@ -266,7 +335,7 @@ else
         ShowCase();
 
         await Sounds.PlayAsync(Sound.Meow);
-        await ShowAsync(".case-files");
+        await ShowAsync(".case-office");
     }
 
     private void Say(CatMood mood, string message)
@@ -279,14 +348,30 @@ else
     {
         if (!Current.FindLastScan(scan))
         {
-            _scanMessage = "Not this one. There is a later scan. This costs no paw.";
+            _note = "Not this one. There is a later scan. This costs no paw.";
             await Sounds.PlayAsync(Sound.Wrong);
             return;
         }
 
+        _note = "";
         Say(CatMood.Waiting, $"Last seen: {scan.Place}, \"{scan.Text}\". Which clue do we need now?");
         await Sounds.PlayAsync(Sound.Right);
-        await ShowAsync(".case-board");
+        await ShowQuestionAsync();
+    }
+
+    private async Task OpenAnswersAsync(bool isAnswering)
+    {
+        _isAnswering = isAnswering;
+        _note = "";
+        await Sounds.PlayAsync(Sound.Click);
+        await ShowQuestionAsync();
+    }
+
+    // The used button disappears, so the keyboard and the screen reader continue at the new question
+    private async Task ShowQuestionAsync()
+    {
+        await ShowAsync(".case-desk");
+        await _question.FocusAsync(preventScroll: true);
     }
 
     private async Task CheckAsync(ParcelCheck check)
@@ -298,7 +383,7 @@ else
         }
 
         Current.Check(check);
-        _answerMessage = "";
+        _note = "";
         Say(CatMood.Waiting, Current.PawsLeft == 0 ? "No paws left! Look at all the clues, and then make one last guess." : "Interesting! Do you know what happened, or do we need one more clue?");
 
         await Sounds.PlayAsync(check == ParcelCheck.Customer ? Sound.Meow : Sound.Click);
@@ -316,7 +401,7 @@ else
         {
             Say(CatMood.Happy, "Yes! You have a good nose. Now the customer needs us.");
             await Sounds.PlayAsync(Sound.Right);
-            await ShowAsync(".case-board");
+            await ShowQuestionAsync();
             return;
         }
 
@@ -328,7 +413,7 @@ else
             return;
         }
 
-        _answerMessage = Current.PawsLeft == 0 ? "That does not fit the clues. No paws left, so this is your last guess!" : "That does not fit the clues. Read them again, or look for one more.";
+        _note = Current.PawsLeft == 0 ? "That does not fit the clues. No paws left, so this is your last guess!" : "That does not fit the clues. Read them again, or look for one more.";
         Say(CatMood.Oops, "Hmm, no. My whiskers say that something does not fit.");
     }
 
