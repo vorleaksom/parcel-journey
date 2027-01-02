@@ -1,0 +1,60 @@
+<svg class="case-ending" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect class="sky" x="-400" width="1160" height="170" />
+    <rect class="ground" x="-400" y="150" width="1160" height="20" />
+    <g transform="translate(40 18) scale(0.4)">
+        <g class="@(IsHappy ? "cat-dance" : "")"><CustomerCat Name="@Investigation.Case.Customer" Mood="Mood" /></g>
+    </g>
+    @if (Investigation.IsMissed)
+    {
+        <g class="missing-place"><rect x="206" y="88" width="76" height="60" rx="6" /></g>
+        <g><text class="ending-question" x="244" y="130">?</text></g>
+    }
+    else if (Investigation.Case.Fate == ParcelFate.Lost)
+    {
+        <g class="ending-drop">
+            <ellipse class="ending-coin" cx="236" cy="144" rx="26" ry="8" />
+            <ellipse class="ending-coin" cx="236" cy="134" rx="26" ry="8" />
+            <ellipse class="ending-coin" cx="236" cy="124" rx="26" ry="8" />
+            <ellipse class="ending-coin" cx="288" cy="144" rx="26" ry="8" />
+        </g>
+    }
+    else
+    {
+        <g class="ending-drop">
+            <rect class="box" x="204" y="92" width="76" height="58" rx="3" />
+            <path class="tape" d="M242 92v58" />
+            <path class="label" d="M252 106h20v14h-20Z" />
+        </g>
+    }
+    @if (IsHappy)
+    {
+        <g transform="translate(176 62)"><path class="joy" style="--wait: 300ms" d="@HeartPath" /></g>
+        <g transform="translate(206 40)"><path class="joy" style="--wait: 600ms" d="@HeartPath" /></g>
+        <g transform="translate(50 50)"><path class="joy" style="--wait: 450ms" d="@HeartPath" /></g>
+    }
+</svg>
+
+@code {
+    private const string HeartPath = "M0 10C-14 0-14-12-6-12-2-12 0-9 0-6 0-9 2-12 6-12 14-12 14 0 0 10Z";
+
+    [Parameter, EditorRequired]
+    public required Investigation Investigation { get; set; }
+
+    private bool IsHappy
+    {
+        get { return Investigation.ChosenHelp?.IsBest == true; }
+    }
+
+    private CatMood Mood
+    {
+        get
+        {
+            if (IsHappy)
+            {
+                return CatMood.Happy;
+            }
+
+            return Investigation.IsMissed ? CatMood.Worried : CatMood.Relieved;
+        }
+    }
+}

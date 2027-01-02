@@ -108,9 +108,9 @@ public class PlayerProgress
 
     public IReadOnlyList<Badge> AddCase(Investigation investigation)
     {
-        if (!investigation.IsClosed)
+        if (!investigation.IsSolved || !investigation.IsClosed)
         {
-            throw new InvalidOperationException("The case is not closed yet.");
+            throw new InvalidOperationException("The case is not solved yet.");
         }
 
         _solvedCaseTitles.Add(investigation.Case.Title);

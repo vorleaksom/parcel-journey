@@ -79,13 +79,13 @@ public class PlayerProgressTests
     [Test]
     public void SavedNames_ThatNoLongerExist_AreIgnored()
     {
-        var progress = new PlayerProgress(["", "Old badge", "Happy Customer"], ["", "Old problem"], ["", "Old case", CaseCatalog.WrongHouse.Title]);
+        var progress = new PlayerProgress(["", "Old badge", "Happy Customer"], ["", "Old problem"], ["", "The missing parcel", CaseCatalog.ColdPaws.Title]);
 
         Assert.Multiple(() =>
         {
             Assert.That(progress.BadgeNames, Is.EqualTo(new[] { "Happy Customer" }));
             Assert.That(progress.ProblemTitles, Is.Empty);
-            Assert.That(progress.SolvedCaseTitles, Is.EqualTo(new[] { CaseCatalog.WrongHouse.Title }));
+            Assert.That(progress.SolvedCaseTitles, Is.EqualTo(new[] { CaseCatalog.ColdPaws.Title }));
         });
     }
 

@@ -1,0 +1,121 @@
+<svg class="clue-picture" viewBox="0 0 200 140" aria-hidden="true">
+    <rect class="sky" width="200" height="140" />
+    @switch (Check)
+    {
+        case ParcelCheck.Customer:
+            <g transform="translate(-6 24) scale(0.44)"><CustomerCat Name="@Case.Customer" /></g>
+            <g class="clue-phone">
+                <rect class="phone" x="140" y="48" width="30" height="52" rx="6" />
+                <rect class="phone-screen" x="144" y="54" width="22" height="36" rx="2" />
+            </g>
+            <path class="phone-waves" d="M178 56q8 18 0 36M186 48q14 26 0 52" />
+            break;
+
+        case ParcelCheck.Courier:
+            <g transform="translate(-6 24) scale(0.44)">
+                <CustomerCat Name="Courier" />
+                <ShopPicture Item="ShopCatalog.BlueCap" />
+            </g>
+            <g class="clue-hop">
+                <rect class="box" x="136" y="78" width="46" height="38" rx="2" />
+                <path class="tape" d="M159 78v38" />
+            </g>
+            break;
+
+        case ParcelCheck.Customs:
+            <g transform="translate(-6 24) scale(0.44)">
+                <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                <OfficerHead />
+            </g>
+            <rect class="clue-paper" x="138" y="44" width="46" height="62" rx="3" />
+            <path class="clue-lines" d="M146 56h30M146 66h30M146 76h20" />
+            <circle class="clue-seal" cx="170" cy="92" r="9" />
+            break;
+
+        case ParcelCheck.Photo:
+            <g class="clue-photo">
+                <rect class="photo-frame" x="48" y="6" width="104" height="128" rx="6" />
+                @if (Case.Photo == null)
+                {
+                    <rect class="photo-empty" x="56" y="14" width="88" height="96" />
+                    <g><text class="photo-question" x="100" y="76">?</text></g>
+                }
+                else
+                {
+                    <rect class="photo-wall" x="56" y="14" width="88" height="96" />
+                    <rect class="photo-floor" x="56" y="98" width="88" height="12" />
+                    <rect class="door-@Case.Photo.Color" x="80" y="26" width="40" height="72" rx="2" />
+                    <g><text class="photo-number" x="100" y="50">@Case.Photo.Number</text></g>
+                    <circle class="gold" cx="113" cy="66" r="2.5" />
+                    @if (Case.Photo.HasParcel)
+                    {
+                        <rect class="box" x="112" y="84" width="26" height="20" rx="1" />
+                        <path class="tape thin" d="M125 84v20" />
+                    }
+                    else
+                    {
+                        <rect class="clue-paper" x="90" y="60" width="16" height="12" rx="1" transform="rotate(-8 98 66)" />
+                    }
+                }
+            </g>
+            break;
+
+        case ParcelCheck.Weight:
+            <g class="clue-hop">
+                <rect class="box" x="72" y="26" width="56" height="44" rx="2" />
+                <path class="tape" d="M100 26v44" />
+            </g>
+            <rect class="scale-plate" x="44" y="70" width="112" height="10" rx="5" />
+            <path class="scale-body" d="M58 80h84l12 44H46Z" />
+            <rect class="scale-screen" x="64" y="90" width="72" height="26" rx="4" />
+            <g><text class="scale-number" x="100" y="109">@Case.LastWeight</text></g>
+            break;
+
+        default:
+            <rect class="warehouse-wall" width="200" height="140" />
+            <path class="shelf" d="M14 58h172v6H14ZM14 122h172v6H14Z" />
+            <path class="box" d="M28 28h36v30h-36ZM78 36h26v22h-26ZM126 24h42v34h-42ZM24 92h34v30h-34ZM148 98h28v24h-28Z" />
+            <path class="label" d="M38 38h16v10h-16ZM84 42h14v8h-14ZM138 34h18v12h-18ZM33 102h16v10h-16ZM154 105h16v9h-16Z" />
+            @switch (Case.Shelf)
+            {
+                case ShelfState.NoLabel:
+                    <g class="clue-hop">
+                        <rect class="box" x="82" y="86" width="44" height="36" rx="2" />
+                        <text class="shelf-text" x="104" y="111">?</text>
+                    </g>
+                    break;
+
+                case ShelfState.OpenBox:
+                    <g class="hidden-cat">
+                        <ellipse cx="94" cy="82" rx="7" ry="8" />
+                        <ellipse cx="114" cy="82" rx="7" ry="8" />
+                        <circle class="cat-dark" cx="95" cy="83" r="4" />
+                        <circle class="cat-dark" cx="115" cy="83" r="4" />
+                    </g>
+                    <path class="box" d="M82 94h44v28h-44ZM82 94l-12-8h20l12 8ZM126 94l12-8h-20l-12 8Z" />
+                    <path class="crumbs" d="M70 119h.1M76 120h.1M132 120h.1M138 118h.1M143 120h.1" />
+                    break;
+
+                case ShelfState.OtherCity:
+                    <g class="clue-hop">
+                        <rect class="box" x="74" y="86" width="60" height="36" rx="2" />
+                        <rect class="label" x="79" y="94" width="50" height="19" />
+                        <text class="shelf-label" x="104" y="108">@Case.City.ToUpperInvariant()</text>
+                    </g>
+                    break;
+
+                default:
+                    <g class="missing-place"><rect x="82" y="86" width="44" height="34" rx="4" /></g>
+                    break;
+            }
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public required ParcelCheck Check { get; set; }
+
+    [Parameter, EditorRequired]
+    public required DetectiveCase Case { get; set; }
+}

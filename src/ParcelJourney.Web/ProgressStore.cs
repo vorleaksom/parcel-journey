@@ -148,7 +148,7 @@ public class ProgressStore
 
     public CaseReward AddCase(Investigation investigation)
     {
-        var coins = LoadProgress().HasSolved(investigation.Case) ? 0 : investigation.Case.Coins;
+        var coins = LoadProgress().HasSolved(investigation.Case) ? 0 : investigation.Coins;
         var newBadges = _progress.AddCase(investigation);
         SaveProgress();
         AddCoins(coins + newBadges.Sum(badge => badge.Coins));

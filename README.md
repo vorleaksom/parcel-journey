@@ -19,12 +19,16 @@ Ever wondered why your parcel is late? This small game explains it: help Num Num
 - Dress Num Num for the journey. Three items are free, and stars, the small games, surprise boxes, solved cases, new words and badges earn coins for the others, such as heart glasses, a traditional Khmer hat or a superhero cape.
 - Seven badges give you a reason to play again, such as meeting every problem.
 
-## Solve a case
+## Find the missing parcel
 
-Help Detective Cat with real SQL queries. There are hints for beginners.
+Help Detective Cat the way a real delivery company looks for a parcel. No code needed.
 
-- **The missing parcel:** parcel 42 never arrived. Look into it, follow its scans and name the thief. This case teaches `SELECT`, `WHERE` and `AND`.
-- **The wrong house:** Miso ordered slippers and got a trumpet. Bring three tables together and find the courier who mixed up the houses. This case teaches `JOIN`.
+1. Read what the customer says, and find the last scan in the tracking.
+2. Look for clues: call the customer, ask the courier, see the delivery photo, search the shelves, check the weight or ask customs. You have five paws, and each clue costs one.
+3. Say what happened. Is the parcel at another house, on the wrong route, at customs, or did a cat take it?
+4. Choose the best way to help the customer, and read what happens in real life.
+
+There are 20 cases in random order, and new ones come first. If you are stuck, try another case and come back later: your clues and paws stay the same. A smart detective needs fewer clues, and each paw that is left gives one more coin.
 
 ## Guess the word
 
@@ -41,7 +45,7 @@ A short introduction to customs, told as the trip of one parcel in five pictures
 
 The learning page and the tools are based on public customs guidance. They are a simple guide, not official advice.
 
-The game uses made-up data. There is no server: the C# code runs in the browser, and so does the small SQLite database for the cases. Your badges, stickers and coins are saved only in your own browser.
+The game uses made-up data. There is no server: the C# code runs in the browser. Your badges, stickers and coins are saved only in your own browser.
 
 The game has a light and a dark theme. It follows your computer until you choose one with the button in the menu.
 
@@ -53,7 +57,6 @@ Sounds are off until you turn them on. They are made in code with the Web Audio 
 
 - C# and .NET 10
 - Blazor WebAssembly
-- SQLite in the browser with [sql.js](https://github.com/sql-js/sql.js) (MIT license)
 - NUnit
 - GitHub Actions and GitHub Pages
 

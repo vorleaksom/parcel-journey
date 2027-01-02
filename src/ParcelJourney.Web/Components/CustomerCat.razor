@@ -1,0 +1,12 @@
+<g class="customer-cat @Name.ToLowerInvariant()">
+    <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+    <CatHead Mood="Mood" />
+</g>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter]
+    public CatMood Mood { get; set; }
+}

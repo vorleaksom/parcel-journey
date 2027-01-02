@@ -2,24 +2,24 @@
     <svg viewBox="0 0 200 190" aria-hidden="true">
         <rect class="jail-wall" width="200" height="190" rx="14" />
         <rect class="jail-window" x="82" y="14" width="36" height="24" rx="4" />
-        <g class="jail-cat @Cat.Name.ToLowerInvariant()">
+        <g class="jail-cat @Name.ToLowerInvariant()">
             <g transform="translate(20 48) scale(0.4)">
                 <path class="cat-body" d="M92 380c-10-126 30-174 108-174s118 48 108 174Z" />
                 <CatHead Mood="CatMood.Oops" />
             </g>
         </g>
         <path class="jail-bars" d="M16 6v178M58 6v178M100 6v178M142 6v178M184 6v178M6 12h188M6 178h188" />
-        <g class="jail-cat @Cat.Name.ToLowerInvariant()">
+        <g class="jail-cat @Name.ToLowerInvariant()">
             <ellipse class="cat-body" cx="58" cy="148" rx="13" ry="10" />
             <ellipse class="cat-body" cx="142" cy="148" rx="13" ry="10" />
         </g>
     </svg>
-    <figcaption><strong>@Cat.Name</strong> @Sentence</figcaption>
+    <figcaption><strong>@Name</strong> @Sentence</figcaption>
 </figure>
 
 @code {
     [Parameter, EditorRequired]
-    public required Suspect Cat { get; set; }
+    public required string Name { get; set; }
 
     // What the cat has to do now
     [Parameter, EditorRequired]

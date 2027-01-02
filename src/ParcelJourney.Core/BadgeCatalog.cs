@@ -13,7 +13,7 @@ public static class BadgeCatalog
 
     public static readonly Badge JourneyMaster = new("🗺️", "Journey Master", "Meet every problem. Some need headphones, careless packing or a new city.", 40);
 
-    public static readonly Badge ParcelDetective = new("🕵️", "Parcel Detective", "Solve a case on the Detective page.", 20);
+    public static readonly Badge ParcelDetective = new("🕵️", "Parcel Detective", "Find a missing parcel on the Detective page.", 20);
 
     public static readonly Badge WordMaster = new("🔤", "Word Master", "Find all five words in one round on the Words page.", 15);
 

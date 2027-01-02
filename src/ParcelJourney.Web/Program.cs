@@ -7,6 +7,5 @@ builder.Services.AddScoped<SoundPlayer>();
 builder.Services.AddScoped<PageScroller>();
 builder.Services.AddScoped<ProgressStore>();
 builder.Services.AddScoped<AchievementFeed>();
-builder.Services.AddScoped<CaseDatabase>();
 
 await builder.Build().RunAsync();

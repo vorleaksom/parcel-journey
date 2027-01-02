@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using ParcelJourney.Core;
 using ParcelJourney.Core.Detective;
 
@@ -6,177 +5,178 @@ namespace ParcelJourney.Tests;
 
 public class InvestigationTests
 {
-    private SqliteConnection _connection = null!;
-
     private static IEnumerable<TestCaseData> Cases
     {
         get { return CaseCatalog.All.Select(detectiveCase => new TestCaseData(detectiveCase).SetArgDisplayNames(detectiveCase.Title)); }
     }
 
-    [SetUp]
-    public void OpenDatabase()
-    {
-        _connection = new SqliteConnection("Data Source=:memory:");
-        _connection.Open();
-    }
-
-    [TearDown]
-    public void CloseDatabase()
-    {
-        _connection.Dispose();
-    }
-
     [TestCaseSource(nameof(Cases))]
-    public void EveryStep_IsSolvedByItsSolutionButNotByItsStartQuery(DetectiveCase detectiveCase)
+    public void EveryCase_HasAllTheCluesAndOneBestHelp(DetectiveCase detectiveCase)
     {
-        var investigation = Open(detectiveCase);
-
-        foreach (var step in detectiveCase.Steps)
-        {
-            Assert.That(investigation.Check(Run(step.StartQuery)).IsSolved, Is.False, step.StartQuery);
-            Assert.That(investigation.Check(Run(step.Solution)).IsSolved, Is.True, step.Solution);
-
-            if (!investigation.HasAllClues)
-            {
-                investigation.MoveNext();
-            }
-        }
-
-        Assert.That(investigation.HasAllClues, Is.True);
-    }
-
-    [TestCase(0, "SELECT item FROM parcels WHERE status = 'Missing'", true)]
-    [TestCase(0, "SELECT * FROM parcels WHERE id = 12", false)]
-    [TestCase(0, "SELECT * FROM parcels WHERE id = 99", false)]
-    [TestCase(1, "SELECT * FROM scans WHERE parcel_id = 42 ORDER BY scanned_at DESC LIMIT 1", true)]
-    [TestCase(1, "SELECT * FROM scans WHERE place = 'Night warehouse'", false)]
-    [TestCase(2, "SELECT visitor, note FROM visits WHERE arrived_at > '21:40' AND place = 'Night warehouse'", true)]
-    [TestCase(2, "SELECT * FROM visits WHERE place = 'Night warehouse'", false)]
-    [TestCase(2, "SELECT * FROM visits WHERE arrived_at > '21:40'", false)]
-    public void MissingParcel_AcceptsOnlyResultsThatAnswerTheQuestion(int stepIndex, string sql, bool isSolved)
-    {
-        var investigation = OpenAtStep(CaseCatalog.MissingParcel, stepIndex);
-
-        Assert.That(investigation.Check(Run(sql)).IsSolved, Is.EqualTo(isSolved));
-    }
-
-    [TestCase(0, "SELECT p.item FROM parcels p JOIN deliveries d ON d.parcel_id = p.id WHERE d.house = 7", true)]
-    [TestCase(0, "SELECT item FROM parcels WHERE customer = 'Miso'", false)]
-    [TestCase(1, "SELECT * FROM parcels JOIN deliveries ON parcel_id = id WHERE address != house", true)]
-    [TestCase(1, "SELECT * FROM parcels JOIN deliveries ON parcel_id = id WHERE house = 7", false)]
-    [TestCase(1, "SELECT * FROM deliveries, parcels WHERE house <> address", false)]
-    [TestCase(2, "SELECT item, name FROM parcels p JOIN deliveries d ON d.parcel_id = p.id JOIN couriers c ON c.id = d.courier_id WHERE house <> address", true)]
-    [TestCase(2, "SELECT * FROM couriers", false)]
-    [TestCase(2, "SELECT item, name FROM deliveries JOIN parcels ON parcel_id = parcels.id JOIN couriers WHERE house <> address", false)]
-    public void WrongHouse_AcceptsOnlyResultsThatAnswerTheQuestion(int stepIndex, string sql, bool isSolved)
-    {
-        var investigation = OpenAtStep(CaseCatalog.WrongHouse, stepIndex);
-
-        Assert.That(investigation.Check(Run(sql)).IsSolved, Is.EqualTo(isSolved));
-    }
-
-    [Test]
-    public void Check_WithADatabaseError_ShowsTheError()
-    {
-        var feedback = Open(CaseCatalog.MissingParcel).Check(Run("SELECT * FROM cats"));
-
         Assert.Multiple(() =>
         {
-            Assert.That(feedback.IsSolved, Is.False);
-            Assert.That(feedback.Message, Does.Contain("no such table: cats"));
+            Assert.That(detectiveCase.Clues.Keys, Is.EquivalentTo(Enum.GetValues<ParcelCheck>()));
+            Assert.That(detectiveCase.Helps.Count(help => help.IsBest), Is.EqualTo(1));
+            Assert.That(detectiveCase.Scans, Is.Ordered.By(nameof(CaseScan.Day)).Then.By(nameof(CaseScan.Time)));
+            Assert.That(detectiveCase.Scans, Is.Unique);
+            Assert.That(detectiveCase.Scans, Has.Count.GreaterThan(2), "Two scans are too easy");
+            Assert.That(detectiveCase.Thief != null, Is.EqualTo(detectiveCase.Fate == ParcelFate.TakenByCat));
         });
     }
 
-    [TestCaseSource(nameof(Cases))]
-    public void Tables_ShowTheRealColumns(DetectiveCase detectiveCase)
+    // Otherwise a player can skip an answer that is never right
+    [Test]
+    public void EveryFate_HasACase()
     {
-        Open(detectiveCase);
-
-        foreach (var table in detectiveCase.Tables)
-        {
-            Assert.That(Run($"SELECT * FROM {table.Name}").Columns, Is.EqualTo(table.Columns), table.Name);
-        }
+        Assert.That(CaseCatalog.All.Select(item => item.Fate).Distinct(), Is.EquivalentTo(Enum.GetValues<ParcelFate>()));
     }
 
-    [TestCaseSource(nameof(Cases))]
-    public void Accuse_ClosesTheCaseOnlyForTheOneGuiltySuspect(DetectiveCase detectiveCase)
+    // A solved case is saved by its title
+    [Test]
+    public void Titles_AreUnique()
     {
-        var investigation = OpenAtStep(detectiveCase, detectiveCase.Steps.Count - 1);
-        investigation.Check(Run(investigation.CurrentStep.Solution));
-
-        foreach (var suspect in detectiveCase.Suspects.Where(suspect => !suspect.IsGuilty))
-        {
-            Assert.That(investigation.Accuse(suspect), Is.False, suspect.Name);
-        }
-
-        Assert.That(investigation.Accuse(detectiveCase.Suspects.Single(suspect => suspect.IsGuilty)), Is.True);
-
-        var progress = new PlayerProgress([], []);
-        Assert.That(progress.AddCase(investigation), Is.EqualTo(new[] { BadgeCatalog.ParcelDetective }));
-        Assert.That(progress.HasSolved(detectiveCase), Is.True);
+        Assert.That(CaseCatalog.All.Select(item => item.Title), Is.Unique);
     }
 
     [Test]
-    public void AccuseAndAddCase_BeforeTheEnd_Throw()
+    public void Check_BeforeTheLastScanIsFound_Throws()
     {
-        var investigation = Open(CaseCatalog.MissingParcel);
+        var investigation = Open(CaseCatalog.ColdPaws);
 
         Assert.Multiple(() =>
         {
-            Assert.Throws<InvalidOperationException>(() => investigation.MoveNext());
-            Assert.Throws<InvalidOperationException>(() => investigation.Accuse(investigation.Case.Suspects[0]));
+            Assert.That(investigation.FindLastScan(CaseCatalog.ColdPaws.Scans[0]), Is.False);
+            Assert.Throws<InvalidOperationException>(() => investigation.Check(ParcelCheck.Photo));
+            Assert.That(investigation.PawsLeft, Is.EqualTo(Investigation.MaxPaws));
+        });
+    }
+
+    [Test]
+    public void Answer_WithoutAnyClue_Throws()
+    {
+        var investigation = OpenWithLastScan(CaseCatalog.ColdPaws);
+
+        Assert.Throws<InvalidOperationException>(() => investigation.Answer(ParcelFate.OtherHouse));
+    }
+
+    [Test]
+    public void Check_TheSameTwice_Throws()
+    {
+        var investigation = OpenWithLastScan(CaseCatalog.ColdPaws);
+        investigation.Check(ParcelCheck.Photo);
+
+        Assert.Throws<InvalidOperationException>(() => investigation.Check(ParcelCheck.Photo));
+    }
+
+    [TestCase(1, 0, true, 10)]
+    [TestCase(1, 0, false, 7)]
+    [TestCase(2, 1, true, 8)]
+    [TestCase(5, 0, true, 6)]
+    public void Coins_CountTheAnswerThePawsLeftAndTheHelp(int checks, int wrongAnswers, bool isBestHelp, int coins)
+    {
+        var investigation = Solve(CaseCatalog.ColdPaws, checks, wrongAnswers, isBestHelp);
+
+        Assert.That(investigation.Coins, Is.EqualTo(coins));
+    }
+
+    [Test]
+    public void WrongAnswer_WithoutPaws_ClosesTheCaseWithoutCoins()
+    {
+        var investigation = OpenWithLastScan(CaseCatalog.ColdPaws);
+
+        foreach (var check in Enum.GetValues<ParcelCheck>().Take(Investigation.MaxPaws))
+        {
+            investigation.Check(check);
+        }
+
+        var isRight = investigation.Answer(ParcelFate.Lost);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(isRight, Is.False);
+            Assert.That(investigation.IsMissed, Is.True);
+            Assert.That(investigation.IsClosed, Is.True);
+            Assert.That(investigation.Coins, Is.Zero);
             Assert.Throws<InvalidOperationException>(() => new PlayerProgress([], []).AddCase(investigation));
         });
     }
 
-    private Investigation Open(DetectiveCase detectiveCase)
+    [Test]
+    public void WrongAnswer_ThatTakesTheLastPaw_LeavesOneLastGuess()
     {
-        using var command = _connection.CreateCommand();
-        command.CommandText = detectiveCase.SetupSql;
-        command.ExecuteNonQuery();
+        var investigation = OpenWithLastScan(CaseCatalog.ColdPaws);
 
-        return new Investigation(detectiveCase);
+        foreach (var check in Enum.GetValues<ParcelCheck>().Take(Investigation.MaxPaws - 1))
+        {
+            investigation.Check(check);
+        }
+
+        investigation.Answer(ParcelFate.Lost);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(investigation.PawsLeft, Is.Zero);
+            Assert.That(investigation.Answer(ParcelFate.OtherHouse), Is.True);
+        });
     }
 
-    private Investigation OpenAtStep(DetectiveCase detectiveCase, int stepIndex)
+    [Test]
+    public void AddCase_GivesTheDetectiveBadgeOnlyOnce()
+    {
+        var progress = new PlayerProgress([], []);
+
+        var first = progress.AddCase(Solve(CaseCatalog.ColdPaws, 1, 0, isBestHelp: true));
+        var second = progress.AddCase(Solve(CaseCatalog.LightBox, 1, 0, isBestHelp: true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Is.EqualTo(new[] { BadgeCatalog.ParcelDetective }));
+            Assert.That(second, Is.Empty);
+            Assert.That(progress.HasSolved(CaseCatalog.ColdPaws), Is.True);
+            Assert.That(progress.HasSolved(CaseCatalog.NoName), Is.False);
+        });
+    }
+
+    [Test]
+    public void AddCase_BeforeTheCustomerGotHelp_Throws()
+    {
+        var investigation = OpenWithLastScan(CaseCatalog.ColdPaws);
+        investigation.Check(ParcelCheck.Photo);
+        investigation.Answer(ParcelFate.OtherHouse);
+
+        Assert.Throws<InvalidOperationException>(() => new PlayerProgress([], []).AddCase(investigation));
+    }
+
+    private static Investigation Open(DetectiveCase detectiveCase)
+    {
+        return new Investigation(detectiveCase, new Random(1));
+    }
+
+    private static Investigation OpenWithLastScan(DetectiveCase detectiveCase)
     {
         var investigation = Open(detectiveCase);
-
-        for (var index = 0; index < stepIndex; index++)
-        {
-            investigation.Check(Run(investigation.CurrentStep.Solution));
-            investigation.MoveNext();
-        }
+        investigation.FindLastScan(detectiveCase.Scans[^1]);
 
         return investigation;
     }
 
-    private QueryResult Run(string sql)
+    private static Investigation Solve(DetectiveCase detectiveCase, int checks, int wrongAnswers, bool isBestHelp)
     {
-        try
-        {
-            return Read(sql);
-        }
-        catch (SqliteException error)
-        {
-            return new QueryResult([], [], error.Message);
-        }
-    }
+        var investigation = OpenWithLastScan(detectiveCase);
 
-    private QueryResult Read(string sql)
-    {
-        using var command = _connection.CreateCommand();
-        command.CommandText = sql;
-        using var reader = command.ExecuteReader();
-
-        var columns = Enumerable.Range(0, reader.FieldCount).Select(reader.GetName).ToArray();
-        var rows = new List<string[]>();
-
-        while (reader.Read())
+        foreach (var check in Enum.GetValues<ParcelCheck>().Take(checks))
         {
-            rows.Add(Enumerable.Range(0, reader.FieldCount).Select(index => reader.GetValue(index).ToString()!).ToArray());
+            investigation.Check(check);
         }
 
-        return new QueryResult(columns, rows.ToArray(), null);
+        foreach (var fate in Enum.GetValues<ParcelFate>().Where(fate => fate != detectiveCase.Fate).Take(wrongAnswers))
+        {
+            investigation.Answer(fate);
+        }
+
+        investigation.Answer(detectiveCase.Fate);
+        investigation.Help(detectiveCase.Helps.First(help => help.IsBest == isBestHelp));
+
+        return investigation;
     }
 }
