@@ -8,8 +8,24 @@
     <circle class="suit-button" cx="212" cy="304" r="5" /><circle class="suit-button" cx="212" cy="328" r="5" />
     <path class="suit-line" d="M236 288h32" />
 }
+else if (Item == ShopCatalog.FishShirt)
+{
+    <path class="shirt" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+    <path class="shirt-line" d="M200 268v82" />
+    @foreach (var (x, y) in Fish)
+    {
+        <g transform="translate(@x @y)">
+            <path class="shirt-fish" d="M17 0Q2-15-11 0l-10-9v18l10-9Q2 15 17 0Z" />
+            <circle class="cat-dark" cx="8" cy="-2" r="2.2" />
+        </g>
+    }
+    <path class="cat-body" d="M168 210h64l-32 60Z" />
+    <path class="shirt-collar" d="m164 212-22 16 20 30 12-8 26 22ZM236 212l22 16-20 30-12-8-26 22Z" />
+}
 
 @code {
+    private static readonly (int X, int Y)[] Fish = [(144, 274), (258, 272), (172, 300), (232, 300), (138, 326), (264, 328), (180, 336), (224, 338)];
+
     private ShopItem? Item
     {
         get { return Preview ?? Wardrobe?.GetUsed(ShopPlace.Body); }

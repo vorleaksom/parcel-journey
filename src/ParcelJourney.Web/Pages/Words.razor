@@ -1,0 +1,39 @@
+@page "/words"
+@implements IDisposable
+@inject ProgressStore Store
+
+<section class="intro words-intro">
+    <div class="title-row start-title">
+        <h1>Guess the word</h1>
+        <CoinCount />
+    </div>
+    <p>Read the meaning and spell the word. A new word gives up to @WordPuzzle.MaxTries coins.</p>
+    <LearningNote />
+</section>
+
+@if (_wardrobe != null && _progress != null)
+{
+    <CascadingValue Value="_wardrobe">
+        <WordGame />
+    </CascadingValue>
+    <div class="start-badges">
+        <BadgeShelf Progress="_progress" NewBadges="[]" />
+    </div>
+}
+
+@code {
+    private Wardrobe? _wardrobe;
+    private PlayerProgress? _progress;
+
+    protected override void OnInitialized()
+    {
+        _wardrobe = Store.LoadWardrobe();
+        _progress = Store.LoadProgress();
+        Store.Changed += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Store.Changed -= StateHasChanged;
+    }
+}

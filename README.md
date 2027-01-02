@@ -16,8 +16,8 @@ Ever wondered why your parcel is late? This small game explains it: help Num Num
 - Each choice changes the delivery time, the cost and how happy the customer is. The result is one to three stars, and you can copy it to challenge a friend.
 - A world map shows where Num Num can fly. Good deliveries open new cities, each with its own problems, sticker and customs fact.
 - Every journey hides one surprise box. Find it and tap it, and collect all eight stickers to get a golden suit that coins cannot buy.
-- Dress Num Num for the journey. Three items are free, and stars, the small games, surprise boxes, solved cases and badges earn coins for the others, such as glasses, a pilot hat or a superhero cape.
-- Six badges give you a reason to play again, such as meeting every problem.
+- Dress Num Num for the journey. Three items are free, and stars, the small games, surprise boxes, solved cases, new words and badges earn coins for the others, such as heart glasses, a traditional Khmer hat or a superhero cape.
+- Seven badges give you a reason to play again, such as meeting every problem.
 
 ## Solve a case
 
@@ -25,6 +25,10 @@ Help Detective Cat with real SQL queries. There are hints for beginners.
 
 - **The missing parcel:** parcel 42 never arrived. Look into it, follow its scans and name the thief. This case teaches `SELECT`, `WHERE` and `AND`.
 - **The wrong house:** Miso ordered slippers and got a trumpet. Bring three tables together and find the courier who mixed up the houses. This case teaches `JOIN`.
+
+## Guess the word
+
+Each parcel hides one of 100 words from logistics and customs. Read the meaning and spell the word to open the parcel. A new word gives up to three coins, and a wrong guess never takes coins away.
 
 ## Learn customs
 

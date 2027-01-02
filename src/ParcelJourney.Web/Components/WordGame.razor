@@ -1,0 +1,460 @@
+@inject SoundPlayer Sounds
+@inject ProgressStore Store
+@inject AchievementFeed Achievements
+@inject PageScroller Scroller
+
+@if (_round.IsFinished)
+{
+    <section class="card word-result">
+        @if (_round.IsPerfect)
+        {
+            <div class="confetti" aria-hidden="true">
+                @for (var index = 0; index < ConfettiCount; index++)
+                {
+                    <span style="--left: @(index * 37 % 100)%; --wait: @(index % 7 * 180)ms; --turn: @(index % 2 == 0 ? 400 : -500)deg"></span>
+                }
+            </div>
+        }
+        <div class="word-finish">
+            <svg viewBox="60 -10 280 360" aria-hidden="true">
+                <g class="@(_round.IsPerfect ? "cat-dance" : "cat-jump")">
+                    <CourierCape />
+                    <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                    <CourierSuit />
+                    <CourierHead Mood="CatMood.Happy" />
+                </g>
+            </svg>
+            @if (_round.IsPerfect)
+            {
+                <span class="cleared-stamp">Cleared</span>
+            }
+        </div>
+        <h2>@_round.SolvedCount of @_round.Puzzles.Count word parcels delivered</h2>
+        <p role="status">@ResultMessage</p>
+        @foreach (var badge in _newBadges)
+        {
+            <p class="new-badge" role="status">New badge: @badge.Icon @badge.Name <span class="coin-icon" aria-hidden="true"></span> +@badge.Coins coins</p>
+        }
+        <ul class="word-list">
+            @foreach (var puzzle in _round.Puzzles)
+            {
+                <li class="@(puzzle.IsSolved ? "found" : "")">
+                    <strong><span aria-hidden="true">@(puzzle.IsSolved ? "✓" : "↻")</span> @puzzle.Word.Text</strong>
+                    <span>@puzzle.Word.Definition</span>
+                </li>
+            }
+        </ul>
+        <p class="hint">You have found @FoundCount of @WordCatalog.All.Count words.</p>
+        <div class="quiz-buttons">
+            <button class="button button-main" type="button" @onclick="RestartAsync">Play another round</button>
+            <a class="button button-light" href="shop">Visit Num Num's shop</a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="card word-game" tabindex="-1" aria-label="Word @_round.Number of @_round.Puzzles.Count" @ref="_board" @onkeydown="TypeAsync">
+        <div class="word-side">
+            <p class="bubble" role="status">@_comment</p>
+            <WordScene Puzzle="Puzzle" Mood="_mood" CatClass="@_catClass" ReactionNumber="_reactionNumber" LetterClass="@_letterClass" LetterNote="@_letterNote" LetterNumber="_letterNumber" />
+        </div>
+        <div class="word-board">
+            <div class="word-top">
+                <span class="quiz-number">Word @_round.Number of @_round.Puzzles.Count</span>
+                <span class="word-prize">
+                    @if (_isKnown)
+                    {
+                        <text>Found before</text>
+                    }
+                    else if (Puzzle.IsSolved)
+                    {
+                        <span class="coin-icon" aria-hidden="true"></span> <text>+@_coins @GetCoinText(_coins)</text>
+                    }
+                    else if (!Puzzle.IsMissed)
+                    {
+                        var prize = WordPuzzle.MaxTries - Puzzle.Misses;
+                        <text>Worth </text><span class="coin-icon" aria-hidden="true"></span> <text>@prize @GetCoinText(prize)</text>
+                    }
+                </span>
+            </div>
+            <p class="word-label" @key="Puzzle"><strong>Which word means this?</strong> <span>@Puzzle.Word.Definition</span></p>
+
+            <div class="word-places @PlacesClass" role="group" aria-label="Your word, @Puzzle.Places.Count letters" @key="@($"places {_reactionNumber}")">
+                @foreach (var places in _placeGroups)
+                {
+                    <div class="word-part" style="--letters: @places.Length">
+                        @foreach (var place in places)
+                        {
+                            var tile = Puzzle.Places[place];
+
+                            <button class="word-place @(tile == null ? "" : "filled") @(Puzzle.IsGiven(place) ? "given" : "")" type="button" style="--index: @place" aria-disabled="@(tile == null || Puzzle.IsGiven(place) || Puzzle.IsFinished ? "true" : "false")" aria-label="@GetPlaceLabel(place, tile)" @onclick="() => TakeOutAsync(place)">
+                                @if (tile != null)
+                                {
+                                    <span @key="tile">@tile.Letter</span>
+                                }
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (Puzzle.IsFinished)
+            {
+                <p class="word-answer">@AnswerText</p>
+                <button class="button button-main" type="button" @ref="_nextButton" @onclick="MoveNextAsync">@(_round.Number == _round.Puzzles.Count ? "See my result" : "Next word")</button>
+            }
+            else
+            {
+                <div class="word-tiles" role="group" aria-label="Letters" @key="@($"tiles {_round.Number}")">
+                    @for (var index = 0; index < Puzzle.Tiles.Count; index++)
+                    {
+                        var tile = Puzzle.Tiles[index];
+                        var isPlaced = Puzzle.IsPlaced(tile);
+
+                        <button @key="tile" class="word-tile @(isPlaced ? "placed" : "")" type="button" style="--wait: @(index * 45)ms" aria-disabled="@(isPlaced ? "true" : "false")" @onclick="() => PlaceAsync(tile)">@tile.Letter</button>
+                    }
+                </div>
+                <div class="quiz-buttons">
+                    <button class="button button-main" type="button" disabled="@(!Puzzle.IsFull)" @ref="_checkButton" @onclick="CheckAsync">Check my word</button>
+                    <button class="button button-light" type="button" @onclick="AskForLetterAsync">@(IsLastTry ? "Show the answer" : "Give me a letter")</button>
+                </div>
+                <p class="hint">@TriesText</p>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private enum FocusPlace
+    {
+        None,
+        Board,
+        CheckButton,
+        NextButton
+    }
+
+    private const int ConfettiCount = 28;
+
+    private static readonly string[] LetterClasses = ["letter-nod", "letter-left", "letter-hop", "letter-right"];
+    private static readonly string[] LetterNotes = ["♪", "♫", "!", "♪", "♫"];
+
+    private WordRound _round = null!;
+    private IReadOnlyList<int[]> _placeGroups = [];
+    private IReadOnlyList<Badge> _newBadges = [];
+    private ElementReference _board;
+    private ElementReference _checkButton;
+    private ElementReference _nextButton;
+    private FocusPlace _focusPlace;
+    private CatMood _mood;
+    private string _catClass = "";
+    private string _comment = "";
+    private int _reactionNumber;
+    private string _letterClass = "";
+    private string _letterNote = "";
+    private int _letterNumber;
+    private bool _isKnown;
+    private int _coins;
+
+    private WordPuzzle Puzzle
+    {
+        get { return _round.Current; }
+    }
+
+    private bool IsLastTry
+    {
+        get { return Puzzle.Misses == WordPuzzle.MaxTries - 1; }
+    }
+
+    private int FoundCount
+    {
+        get { return Store.LoadProgress().SolvedWords.Count; }
+    }
+
+    private string PlacesClass
+    {
+        get
+        {
+            if (Puzzle.IsSolved)
+            {
+                return "solved";
+            }
+
+            return Puzzle.IsMissed ? "missed" : "";
+        }
+    }
+
+    private string TriesText
+    {
+        get
+        {
+            return IsLastTry
+                ? "Last try! A wrong word never takes your coins."
+                : $"{WordPuzzle.MaxTries - Puzzle.Misses} tries left. A letter costs one try, but never your coins.";
+        }
+    }
+
+    private string AnswerText
+    {
+        get
+        {
+            if (Puzzle.IsMissed)
+            {
+                return "No coins this time, but you can win them when the word comes back.";
+            }
+
+            return _isKnown ? "You found this word before, so it gives no new coins." : "A new word for your collection!";
+        }
+    }
+
+    private string ResultMessage
+    {
+        get
+        {
+            if (_round.IsPerfect)
+            {
+                return "All cleared! You talk like a real customs officer.";
+            }
+
+            return _round.SolvedCount == 0 ? "Hard words today! They will come back, and now you know them." : "Good work! The missed words will come back in a later round.";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        StartRound();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focusPlace = _focusPlace;
+        _focusPlace = FocusPlace.None;
+
+        // The keyboard keeps working when the last used button is gone
+        switch (focusPlace)
+        {
+            case FocusPlace.Board:
+                await _board.FocusAsync(preventScroll: true);
+                break;
+            case FocusPlace.CheckButton:
+                await _checkButton.FocusAsync(preventScroll: true);
+                break;
+            case FocusPlace.NextButton:
+                await _nextButton.FocusAsync(preventScroll: true);
+                break;
+        }
+    }
+
+    private void StartRound()
+    {
+        _round = WordCatalog.CreateRound(Random.Shared, Store.LoadProgress().SolvedWords);
+        _newBadges = [];
+        StartWord();
+    }
+
+    private void StartWord()
+    {
+        _isKnown = Store.LoadProgress().SolvedWords.Contains(Puzzle.Word.Text);
+        _coins = 0;
+        _placeGroups = GetPlaceGroups(Puzzle.Word.Text);
+        React(CatMood.Waiting, "breathe", _round.Number == 1 ? "A secret word from logistics or customs is in here! Spell it to open the parcel." : "Here is the next one. Which word is it?");
+    }
+
+    // One group of places for each part of a word such as "LAST MILE"
+    private static List<int[]> GetPlaceGroups(string text)
+    {
+        var groups = new List<int[]>();
+        var start = 0;
+
+        foreach (var part in text.Split(' '))
+        {
+            groups.Add(Enumerable.Range(start, part.Length).ToArray());
+            start += part.Length;
+        }
+
+        return groups;
+    }
+
+    private void React(CatMood mood, string catClass, string comment)
+    {
+        _reactionNumber++;
+        _mood = mood;
+        _catClass = catClass;
+        _comment = comment;
+        _letterClass = "";
+        _letterNote = "";
+    }
+
+    // The same for right and wrong letters, so the cat does not give the word away
+    private void ReactToLetter(bool isPlaced)
+    {
+        _letterNumber++;
+        _mood = CatMood.Waiting;
+        _letterClass = $"letter {LetterClasses[_letterNumber % LetterClasses.Length]}";
+        _letterNote = isPlaced ? LetterNotes[_letterNumber % LetterNotes.Length] : "?";
+
+        if (Puzzle.IsFull)
+        {
+            _letterClass = "letter letter-ready";
+            _comment = "All the places are full! Is it the right word? Let's check!";
+        }
+        else if (!isPlaced)
+        {
+            _letterClass += " away";
+            _comment = "Not that one? OK, try another letter.";
+        }
+    }
+
+    private async Task TypeAsync(KeyboardEventArgs args)
+    {
+        if (args.CtrlKey || args.MetaKey || args.AltKey || Puzzle.IsFinished)
+        {
+            return;
+        }
+
+        if (args.Key == "Backspace")
+        {
+            if (Puzzle.TakeOutLast())
+            {
+                // The check button is disabled now, and a disabled button gets no keys
+                _focusPlace = FocusPlace.Board;
+                ReactToLetter(isPlaced: false);
+                await Sounds.PlayAsync(Sound.Click);
+            }
+        }
+        else if (args.Key.Length == 1)
+        {
+            var letter = char.ToUpperInvariant(args.Key[0]);
+            var tile = Puzzle.Tiles.FirstOrDefault(tile => tile.Letter == letter && !Puzzle.IsPlaced(tile));
+
+            if (tile != null)
+            {
+                await PlaceAsync(tile);
+            }
+        }
+    }
+
+    private async Task PlaceAsync(LetterTile tile)
+    {
+        if (!Puzzle.Place(tile))
+        {
+            return;
+        }
+
+        ReactToLetter(isPlaced: true);
+
+        if (Puzzle.IsFull)
+        {
+            _focusPlace = FocusPlace.CheckButton;
+        }
+
+        await Sounds.PlayAsync(Sound.Click);
+    }
+
+    private async Task TakeOutAsync(int place)
+    {
+        if (Puzzle.TakeOut(place))
+        {
+            ReactToLetter(isPlaced: false);
+            await Sounds.PlayAsync(Sound.Click);
+        }
+    }
+
+    private async Task CheckAsync()
+    {
+        // A fast double tap sends a second click
+        if (Puzzle.IsFinished || !Puzzle.IsFull)
+        {
+            return;
+        }
+
+        if (!Puzzle.Check())
+        {
+            await ShowMissAsync("Hmm, not this word. But I can see the first letter!");
+            return;
+        }
+
+        _coins = Store.AddWord(Puzzle);
+        _focusPlace = FocusPlace.NextButton;
+        React(CatMood.Happy, Puzzle.Misses == 0 ? "cat-dance" : "cat-jump", Puzzle.Word.Comment);
+
+        await Sounds.PlayAsync(_coins > 0 ? Sound.Coin : Sound.Right);
+    }
+
+    private async Task AskForLetterAsync()
+    {
+        if (Puzzle.IsFinished)
+        {
+            return;
+        }
+
+        Puzzle.AskForLetter();
+        await ShowMissAsync("I looked under the tape. This is the first letter!");
+    }
+
+    private async Task ShowMissAsync(string firstComment)
+    {
+        _focusPlace = Puzzle.IsMissed ? FocusPlace.NextButton : FocusPlace.Board;
+
+        if (Puzzle.IsMissed)
+        {
+            React(CatMood.Relieved, "cat-tilt", $"It was {Puzzle.Word.Text}! And a moth lives in this box.");
+        }
+        else if (IsLastTry)
+        {
+            React(CatMood.Oops, "cat-bonk", "Ouch! Who put a box up there? At least a second letter fell out.");
+        }
+        else
+        {
+            React(CatMood.Worried, "cat-tilt", firstComment);
+        }
+
+        await Sounds.PlayAsync(IsLastTry ? Sound.Stamp : Sound.Wrong);
+    }
+
+    private async Task MoveNextAsync()
+    {
+        if (!Puzzle.IsFinished || _round.IsFinished)
+        {
+            return;
+        }
+
+        _round.MoveNext();
+
+        if (!_round.IsFinished)
+        {
+            StartWord();
+            _focusPlace = FocusPlace.Board;
+            await ShowAsync(".word-game");
+            return;
+        }
+
+        _newBadges = Store.AddWordRound(_round);
+        Achievements.Add(_newBadges);
+        await Sounds.PlayAsync(_round.IsPerfect ? Sound.Delivered : Sound.Right);
+        await ShowAsync(".word-result");
+    }
+
+    private async Task RestartAsync()
+    {
+        StartRound();
+        _focusPlace = FocusPlace.Board;
+        await ShowAsync(".word-game");
+    }
+
+    private async Task ShowAsync(string place)
+    {
+        // Blazor draws the next part only after this pause
+        await Task.Yield();
+        await Scroller.ShowAsync(place);
+    }
+
+    private static string GetCoinText(int coins)
+    {
+        return coins == 1 ? "coin" : "coins";
+    }
+
+    private static string GetPlaceLabel(int place, LetterTile? tile)
+    {
+        return tile == null ? $"Place {place + 1}, empty" : $"Place {place + 1}, {tile.Letter}";
+    }
+}

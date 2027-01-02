@@ -1,7 +1,7 @@
 {
   "name": "Parcel Journey",
   "short_name": "Parcel Journey",
-  "description": "Help Num Num the cat deliver parcels from Phnom Penh to the world.",
+  "description": "A free game about a cat with a delivery job. Help Num Num bring parcels from Phnom Penh to the world.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

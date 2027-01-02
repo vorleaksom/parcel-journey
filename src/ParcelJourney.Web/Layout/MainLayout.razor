@@ -1,21 +1,30 @@
 @inherits LayoutComponentBase
 @inject ProgressStore Store
 
-<header class="nav">
-    <a class="logo" href="">Parcel Journey<span class="dot">.</span></a>
-    <nav>
-        <NavLink href="" Match="NavLinkMatch.All">Game</NavLink>
-        <NavLink href="detective">Detective</NavLink>
-        <NavLink class="nav-shop" href="shop">Shop</NavLink>
-        <NavLink href="learn">Learn</NavLink>
-        <NavLink href="tools">Tools</NavLink>
-        <a href="https://vorleaksom.github.io">Portfolio</a>
+<header class="@(_isMenuOpen ? "nav open" : "nav")" @onkeydown="CloseWithKeyboard">
+    <a class="logo" href=""><span>Parcel Journey<span class="dot">.</span></span> <span class="logo-tag"><span aria-hidden="true">🎮</span> Cat game</span></a>
+    <button class="menu-button" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="@(_isMenuOpen ? "true" : "false")" @onclick="ToggleMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@(_isMenuOpen ? "m6 6 12 12M18 6 6 18" : "M4 6.5h16M4 12h16M4 17.5h16")" /></svg>
+    </button>
+    @* A tap on a page link also closes the menu *@
+    <nav id="menu" @onclick="CloseMenu">
+        <NavLink href="" Match="NavLinkMatch.All"><span class="nav-icon" aria-hidden="true">🚚</span>Deliver</NavLink>
+        <NavLink href="detective"><span class="nav-icon" aria-hidden="true">🕵️</span>Detective</NavLink>
+        <NavLink href="words"><span class="nav-icon" aria-hidden="true">🔤</span>Words</NavLink>
+        <NavLink href="shop"><span class="nav-icon" aria-hidden="true">🛍️</span>Shop</NavLink>
+        <NavLink href="learn"><span class="nav-icon" aria-hidden="true">📚</span>Learn</NavLink>
+        <NavLink href="tools"><span class="nav-icon" aria-hidden="true">🧰</span>Tools</NavLink>
+        <a href="https://vorleaksom.github.io"><span class="nav-icon" aria-hidden="true">💼</span>Portfolio</a>
     </nav>
     <div class="nav-buttons">
         <ThemeButton />
         <SoundButton />
     </div>
 </header>
+@if (_isMenuOpen)
+{
+    <div class="menu-outside" @onclick="CloseMenu"></div>
+}
 
 <main>
     @Body
@@ -28,8 +37,29 @@
 </footer>
 
 @code {
+    // Only small screens have the menu button
+    private bool _isMenuOpen;
+
     protected override async Task OnInitializedAsync()
     {
         await Store.WatchOtherTabsAsync();
+    }
+
+    private void ToggleMenu()
+    {
+        _isMenuOpen = !_isMenuOpen;
+    }
+
+    private void CloseMenu()
+    {
+        _isMenuOpen = false;
+    }
+
+    private void CloseWithKeyboard(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+        {
+            CloseMenu();
+        }
     }
 }

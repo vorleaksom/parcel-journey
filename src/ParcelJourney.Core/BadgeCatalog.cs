@@ -15,5 +15,7 @@ public static class BadgeCatalog
 
     public static readonly Badge ParcelDetective = new("🕵️", "Parcel Detective", "Solve a case on the Detective page.", 20);
 
-    public static readonly IReadOnlyList<Badge> All = [PerfectDelivery, SpeedyCourier, HappyCustomer, CustomsExpert, JourneyMaster, ParcelDetective];
+    public static readonly Badge WordMaster = new("🔤", "Word Master", "Find all five words in one round on the Words page.", 15);
+
+    public static readonly IReadOnlyList<Badge> All = [PerfectDelivery, SpeedyCourier, HappyCustomer, CustomsExpert, JourneyMaster, ParcelDetective, WordMaster];
 }

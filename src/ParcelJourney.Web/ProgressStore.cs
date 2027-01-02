@@ -5,6 +5,7 @@ using ParcelJourney.Core.Destinations;
 using ParcelJourney.Core.Detective;
 using ParcelJourney.Core.Shop;
 using ParcelJourney.Core.Surprises;
+using ParcelJourney.Core.Words;
 
 namespace ParcelJourney.Web;
 
@@ -15,6 +16,7 @@ public class ProgressStore
     private const string BadgesKey = "parcel-journey-badges";
     private const string ProblemsKey = "parcel-journey-problems";
     private const string SolvedCasesKey = "parcel-journey-cases";
+    private const string WordsKey = "parcel-journey-words";
     private const string CoinsKey = "parcel-journey-coins";
     private const string OwnedItemsKey = "parcel-journey-items";
     private const string UsedItemsKey = "parcel-journey-used-items";
@@ -62,9 +64,9 @@ public class ProgressStore
 
     public PlayerProgress LoadProgress()
     {
-        if (TryRead(BadgesKey, out var badges) && TryRead(ProblemsKey, out var problems) && TryRead(SolvedCasesKey, out var cases))
+        if (TryRead(BadgesKey, out var badges) && TryRead(ProblemsKey, out var problems) && TryRead(SolvedCasesKey, out var cases) && TryRead(WordsKey, out var words))
         {
-            _progress.Restore(badges, problems, cases);
+            _progress.Restore(badges, problems, cases, words);
         }
 
         return _progress;
@@ -154,6 +156,25 @@ public class ProgressStore
         return new CaseReward(newBadges, coins);
     }
 
+    // Returns the coins, or 0 when the player found this word before
+    public int AddWord(WordPuzzle puzzle)
+    {
+        var coins = LoadProgress().AddWord(puzzle);
+        SaveProgress();
+        AddCoins(coins);
+
+        return coins;
+    }
+
+    public IReadOnlyList<Badge> AddWordRound(WordRound round)
+    {
+        var newBadges = LoadProgress().AddWordRound(round);
+        SaveProgress();
+        AddCoins(newBadges.Sum(badge => badge.Coins));
+
+        return newBadges;
+    }
+
     public void AddSticker(Sticker sticker, int coins)
     {
         LoadStickerBook().Add(sticker);
@@ -199,6 +220,7 @@ public class ProgressStore
         Write(BadgesKey, _progress.BadgeNames);
         Write(ProblemsKey, _progress.ProblemTitles);
         Write(SolvedCasesKey, _progress.SolvedCaseTitles);
+        Write(WordsKey, _progress.SolvedWords);
     }
 
     private void SaveWardrobe()

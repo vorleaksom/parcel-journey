@@ -28,7 +28,7 @@ public class WardrobeTests
     [Test]
     public void Buy_TakesTheCoinsAndReplacesTheItemInTheSamePlace()
     {
-        var wardrobe = new Wardrobe(50, [], []);
+        var wardrobe = new Wardrobe(95, [], []);
 
         wardrobe.Buy(ShopCatalog.BowTie);
         wardrobe.Buy(ShopCatalog.Krama);
@@ -44,13 +44,13 @@ public class WardrobeTests
     [Test]
     public void Buy_WithoutEnoughCoinsOrTwice_ThrowsAndKeepsTheCoins()
     {
-        var wardrobe = new Wardrobe(59, [ShopCatalog.BowTie.Name], []);
+        var wardrobe = new Wardrobe(139, [ShopCatalog.BowTie.Name], []);
 
         Assert.Multiple(() =>
         {
             Assert.Throws<InvalidOperationException>(() => wardrobe.Buy(ShopCatalog.Crown));
             Assert.Throws<InvalidOperationException>(() => wardrobe.Buy(ShopCatalog.BowTie));
-            Assert.That(wardrobe.Coins, Is.EqualTo(59));
+            Assert.That(wardrobe.Coins, Is.EqualTo(139));
         });
     }
 

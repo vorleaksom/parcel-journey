@@ -1,0 +1,117 @@
+<svg class="scene word-scene" viewBox="0 0 400 210" aria-hidden="true">
+    <rect class="sky" x="-400" width="1200" height="210" />
+    <path class="cloud" d="M232 52q4-18 24-14 10-18 30-8 20-4 22 14 12 2 10 14h-90q-6-4 4-6Z" />
+    <rect class="ground" x="-400" y="186" width="1200" height="30" />
+    <g transform="translate(14 26) scale(0.5)">
+        <g class="@LetterClass">
+            <g class="@CatClass" @key="@($"cat {ReactionNumber}")">
+                <CourierCape />
+                <path class="cat-body" d="M108 350c-6-96 30-144 92-144s98 48 92 144Z" />
+                <CourierSuit />
+                <CourierHead Mood="Mood" />
+                @if (HasBoxOnHead)
+                {
+                    <g class="fallen-box">
+                        <path class="box" d="M116 88 128 2 272-6 290 80Z" />
+                        <path class="tape" d="m200-2 4 86" />
+                        <path class="dizzy" d="m84 40 4 10 10 4-10 4-4 10-4-10-10-4 10-4ZM320 22l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" />
+                    </g>
+                }
+            </g>
+        </g>
+        @if (LetterNote != "")
+        {
+            <g @key="@($"note {LetterNumber}")"><text class="letter-note" x="356" y="96">@LetterNote</text></g>
+        }
+    </g>
+    <g class="word-parcel" @key="Puzzle">
+        <g class="@ParcelClass" @key="@($"parcel {ReactionNumber} {PlacedCount}")">
+            <rect class="hole" x="236" y="104" width="116" height="20" />
+            @if (Puzzle.IsSolved)
+            {
+                @for (var index = 0; index < TreasureCount; index++)
+                {
+                    <g transform="translate(294 112)">
+                        <path class="treasure" style="--x: @((index - TreasureCount / 2) * 24)px; --y: @(-58 - index % 3 * 18)px; --wait: @(index * 70)ms" d="M0-13 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" />
+                    </g>
+                }
+            }
+            else if (Puzzle.IsMissed)
+            {
+                <g transform="translate(294 92)"><g class="moth"><path class="moth-wings" d="M0 0q-22-26-26-4 0 14 26 8 26 6 26-8-4-22-26 4Z" /><path class="moth-body" d="M0-6v16M0-6l-5-8M0-6l5-8" /></g></g>
+            }
+            <rect class="box" x="236" y="110" width="116" height="84" rx="4" />
+            <path class="tape" d="M294 110v84" />
+            <rect class="white" x="264" y="132" width="60" height="42" rx="5" />
+            <text class="parcel-mark" x="294" y="162">@ParcelMark</text>
+            <g class="parcel-lid @(Puzzle.IsFinished ? "open" : "")">
+                <rect class="box" x="230" y="96" width="128" height="18" rx="4" />
+                <path class="tape" d="M294 96v18" />
+            </g>
+        </g>
+    </g>
+</svg>
+
+@code {
+    private const int TreasureCount = 9;
+
+    [Parameter, EditorRequired]
+    public required WordPuzzle Puzzle { get; set; }
+
+    [Parameter]
+    public CatMood Mood { get; set; }
+
+    [Parameter]
+    public string CatClass { get; set; } = "";
+
+    // A new number plays the animations again
+    [Parameter]
+    public int ReactionNumber { get; set; }
+
+    // Each letter has another class than the one before, so the animation starts again without drawing the cat again
+    [Parameter]
+    public string LetterClass { get; set; } = "";
+
+    [Parameter]
+    public string LetterNote { get; set; } = "";
+
+    [Parameter]
+    public int LetterNumber { get; set; }
+
+    private int PlacedCount
+    {
+        get { return Puzzle.Places.Count(tile => tile != null); }
+    }
+
+    private bool HasBoxOnHead
+    {
+        get { return Puzzle.Misses == WordPuzzle.MaxTries - 1 && !Puzzle.IsSolved; }
+    }
+
+    private string ParcelMark
+    {
+        get
+        {
+            if (Puzzle.IsFinished)
+            {
+                return Puzzle.IsSolved ? "✓" : "…";
+            }
+
+            return "?";
+        }
+    }
+
+    // The parcel hops for each letter, and shakes after a wrong word
+    private string ParcelClass
+    {
+        get
+        {
+            if (Puzzle.IsSolved)
+            {
+                return "";
+            }
+
+            return PlacedCount > Puzzle.Misses ? "parcel-hop" : Puzzle.Misses > 0 ? "parcel-shake" : "";
+        }
+    }
+}
